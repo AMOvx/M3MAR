@@ -1,0 +1,19 @@
+# Rust build artifacts
+/target/
+
+# .NET build & publish artifacts
+/build/
+**/bin/
+**/obj/
+
+# Local release staging binaries (uploaded via GitHub Releases, not tracked in git)
+/dist/
+/release-ready/
+
+# IDE & OS metadata
+.vs/
+.vscode/
+*.user
+*.suo
+Thumbs.db
+.DS_Store

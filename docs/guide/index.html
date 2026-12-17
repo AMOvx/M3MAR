@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>M3MAR (معمار) — Precision Guide</title>
+<style>
+  :root {
+    --bg: #030406; --panel: #090b0e; --line: #191d24; --text: #f4f6f9;
+    --muted: #8b94a4; --gold: #f5b841; --mint: #2ef2c8; --azure: #4ea8ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI Variable Display", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.65; padding: 38px 20px 64px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  .hero {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
+    padding: 32px; margin-bottom: 20px;
+  }
+  .cap {
+    font-family: "Cascadia Mono", Consolas, monospace; font-size: 11px;
+    letter-spacing: 1.8px; color: var(--gold); text-transform: uppercase;
+  }
+  h1 { margin: 8px 0 6px; font-size: 36px; }
+  h2 { margin: 0 0 10px; font-size: 20px; color: var(--text); }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+    padding: 24px; margin-bottom: 16px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+  .pill {
+    display: inline-block; padding: 4px 10px; border-radius: 10px; font-size: 12px;
+    font-family: "Cascadia Mono", Consolas, monospace; border: 1px solid var(--gold); color: var(--gold);
+    margin: 4px 6px 0 0;
+  }
+  .pill.mint { border-color: var(--mint); color: var(--mint); }
+  .pill.azure { border-color: var(--azure); color: var(--azure); }
+  code {
+    background: #101318; border: 1px solid #222832; padding: 2px 7px; border-radius: 6px;
+    font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; color: var(--gold);
+  }
+  .ar { direction: rtl; text-align: right; border-color: #2f2514; }
+  a { color: var(--azure); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .muted { color: var(--muted); }
+  .toggle-bar { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 14px; }
+  button {
+    background: #101318; color: var(--text); border: 1px solid #272d37; border-radius: 10px;
+    padding: 8px 14px; cursor: pointer; font-family: inherit;
+  }
+  button.active { border-color: var(--gold); color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toggle-bar">
+    <button id="btnEn" class="active" onclick="setLang('en')">English</button>
+    <button id="btnAr" onclick="setLang('ar')">العربية</button>
+  </div>
+
+  <div id="secEn">
+    <div class="hero">
+      <div class="cap">M3MAR · CODEX ↔ AUTODESK REVIT 2020–2026 · AMIRIFY FUSED</div>
+      <h1>M3MAR (معمار) Studio Guide</h1>
+      <p class="muted">Zero-bloat Rust + C# precision bridge uniting OpenAI Codex, your project's Amirify knowledge graph, and 100% of the Autodesk Revit API over local Windows Named Pipes.</p>
+      <span class="pill">11 Cognitive Code-Mode Tools (~2.1k tokens)</span>
+      <span class="pill mint">Shadow-World Simulator + 3D Clash Radar</span>
+      <span class="pill azure">Live BIM→Amirify Graph Injection</span>
+    </div>
+
+    <div class="card">
+      <h2>1. Quick Setup (3 Steps)</h2>
+      <ol>
+        <li><strong>Verify .NET Runtime:</strong> Revit 2020–2024 requires <code>.NET Framework 4.8</code>; Revit 2025–2026 requires <code>.NET 8.0 Desktop Runtime (x64)</code>. If missing, M3MAR displays Microsoft's direct official installer link — install, exit M3MAR, and reopen to verify automatically.</li>
+        <li><strong>Confirm Paths &amp; Deploy Bridge:</strong> Open <em>Environments</em> in M3MAR, verify your Revit and Codex paths, and click <em>Confirm paths &amp; deploy</em> (installs cleanly into <code>%APPDATA%\Autodesk\Revit\Addins\&lt;Year&gt;</code> with zero Admin UAC).</li>
+        <li><strong>Select &amp; Blend Your Project:</strong> Open <em>Projects &amp; Amirify</em>, pick the Codex project you want to work on or enhance, and click <em>Blend Amirify + M3MAR</em>. M3MAR preserves your existing <code>amirify-out/</code> graph and fuses it with the <code>m3mar-architect</code> skill + <code>[mcp_servers.m3mar]</code>.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>2. The 11 Cognitive Code-Mode Tools (5-Mind Studio Engine)</h2>
+      <div class="grid">
+        <div><code>revit_simulate</code><p class="muted"><strong>World-First Shadow-World Simulator:</strong> rehearses C# live inside Revit, audits 3D clashes/floating/warnings, and rolls back leaving your .rvt 100% untouched.</p></div>
+        <div><code>revit_spatial_graph</code><p class="muted"><strong>World-First 3D Topology Radar:</strong> detects millimeter clashes &amp; floating geometry and injects live Revit systems directly into <code>amirify-out/graph.json</code>.</p></div>
+        <div><code>revit_context</code><p class="muted">Instant ~300-token BIM fingerprint (year, units, levels, grids, families, warnings).</p></div>
+        <div><code>revit_query</code><p class="muted">Fast local in-Revit filtered query returning lean tables — zero raw JSON bloat.</p></div>
+        <div><code>revit_inspect_api</code><p class="muted">Live reflection on the running RevitAPI.dll — zero hallucinated API signatures.</p></div>
+        <div><code>revit_execute</code><p class="muted">Isolated dynamic C# execution with 100% Revit API + <code>M3Units</code>/<code>M3Terrain</code>/<code>M3Geo</code>/<code>M3Climate</code> solar math.</p></div>
+        <div><code>revit_batch</code><p class="muted">Atomic <code>TransactionGroup.Assimilate()</code> phase runner (1 round-trip = 1 Ctrl+Z undo).</p></div>
+        <div><code>revit_family_forge</code><p class="muted">Builds and loads genuine parametric <code>.rfa</code> families via the Family Editor API.</p></div>
+        <div><code>revit_eye</code><p class="muted">Positions 3D/plan/eye-level cameras and exports PNGs so Codex visually audits every joint.</p></div>
+        <div><code>revit_checkpoint</code><p class="muted">Tracks created ElementIds per phase with 1-click studio rollback.</p></div>
+        <div><code>revit_memory_sync</code><p class="muted">Bidirectional bridge syncing Revit ElementIds, <code>INTENT_DNA.json</code>, and <code>Amirify</code>.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="secAr" class="ar" style="display:none;">
+    <div class="hero ar">
+      <div class="cap">معمار · جسر الدقة بين OpenAI Codex و Autodesk Revit 2020–2026</div>
+      <h1>دليل استخدام معمار (M3MAR)</h1>
+      <p class="muted">جسر محلي فائق السرعة مبني بـ Rust و C# يربط OpenAI Codex وذاكرة Amirify بواجهة Autodesk Revit البرمجية بالكامل بدقة مليمترية وبتوفير يتجاوز 90% من التوكنات.</p>
+      <span class="pill">9 أدوات Code-Mode فقط</span>
+      <span class="pill mint">يدعم ريفت 2020 إلى 2026</span>
+      <span class="pill azure">دمج أصلي مع Amirify</span>
+    </div>
+
+    <div class="card ar">
+      <h2>١. خطوات التشغيل السريع</h2>
+      <ol>
+        <li><strong>التحقق من بيئة .NET:</strong> إصدارات ريفت 2020–2024 تتطلب <code>.NET Framework 4.8</code>، وإصدارات 2025–2026 تتطلب <code>.NET 8.0 Desktop Runtime (x64)</code>. عند نقص أي منهما يعرض معمار الرابط الرسمي المباشر من مايكروسوفت — ثبته ثم أغلق معمار وأعد فتحه ليؤكد التثبيت تلقائياً.</li>
+        <li><strong>تأكيد المسارات وتثبيت الإضافة:</strong> من تبويب <em>البيئة والمسارات</em> تأكد من مسار ريفت وكودكس واضغط <em>تأكيد المسارات وتثبيت الجسر</em> (لا يتطلب صلاحيات مسؤول).</li>
+        <li><strong>اختيار ودمج مشروعك مع Amirify:</strong> من تبويب <em>المشاريع و Amirify</em> اختر مشروعك واضغط <em>دمج Amirify ومعمار</em> ليتم ربط ذاكرة المشروع بمهارة معمار المعمارية وتسجيل خادم MCP في Codex تلقائياً.</li>
+      </ol>
+    </div>
+
+    <div class="card ar">
+      <h2>٢. لماذا معمار أسرع وأدق من أي Revit MCP تقليدي؟</h2>
+      <p class="muted">بدلاً من تحميل 170 أداة محدودة تستهلك 35,000 توكن في كل رسالة وتفتقر للتحكم الكامل، يقدم معمار 9 أدوات ذكية (Code-Mode) تمنح Codex صلاحية كاملة على كل خط ونقطة وعائلة ومعامل داخل ريفت مع حماية تلقائية ضد النوافذ المعلّقة، وفحص بصري تلقائي عبر <code>revit_eye</code>، وتراجع بضغطة واحدة.</p>
+    </div>
+  </div>
+</div>
+<script>
+function setLang(l) {
+  document.getElementById('secEn').style.display = l === 'en' ? 'block' : 'none';
+  document.getElementById('secAr').style.display = l === 'ar' ? 'block' : 'none';
+  document.getElementById('btnEn').classList.toggle('active', l === 'en');
+  document.getElementById('btnAr').classList.toggle('active', l === 'ar');
+}
+</script>
+</body>
+</html>

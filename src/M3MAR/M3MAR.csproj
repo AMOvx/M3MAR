@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>M3MAR</AssemblyName>
+    <RootNamespace>M3MAR</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>M3MAR</Product>
+    <Company>AMO</Company>
+    <Authors>AMO</Authors>
+    <Copyright>© 2026 AMO</Copyright>
+    <Description>M3MAR (معمار) - Local Rust + C# Precision Bridge between OpenAI Codex, Amirify, and Autodesk Revit 2020-2026</Description>
+    <ApplicationIcon>..\..\assets\m3mar.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Embed native Rust M3MARCore.exe, multi-version Revit Add-in payloads, offline guide, and icons -->
+    <EmbeddedResource Include="..\..\target\release\M3MARCore.exe" LogicalName="M3MARCore.exe" Condition="Exists('..\..\target\release\M3MARCore.exe')" />
+    <EmbeddedResource Include="..\..\build\addin-payloads\m3mar-addin-net48.zip" LogicalName="addin/m3mar-addin-net48.zip" Condition="Exists('..\..\build\addin-payloads\m3mar-addin-net48.zip')" />
+    <EmbeddedResource Include="..\..\build\addin-payloads\m3mar-addin-net8.zip" LogicalName="addin/m3mar-addin-net8.zip" Condition="Exists('..\..\build\addin-payloads\m3mar-addin-net8.zip')" />
+    <EmbeddedResource Include="..\..\docs\guide\index.html" LogicalName="guide/index.html" Condition="Exists('..\..\docs\guide\index.html')" />
+    <EmbeddedResource Include="..\..\assets\m3mar.ico" LogicalName="m3mar.ico" />
+    <EmbeddedResource Include="..\..\assets\m3mar-active.ico" LogicalName="m3mar-active.ico" />
+    <Resource Include="..\..\assets\logo.png" Link="Assets\logo.png" />
+    <Resource Include="..\..\assets\logo-active.png" Link="Assets\logo-active.png" />
+  </ItemGroup>
+</Project>

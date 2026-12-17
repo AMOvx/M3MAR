@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>M3MAR.RevitAddin</AssemblyName>
+    <RootNamespace>M3MAR.RevitAddin</RootNamespace>
+    <Version>1.0.0</Version>
+    <Company>AMO</Company>
+    <Product>M3MAR Revit Precision Engine</Product>
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Exclude ref-stubs sources from being compiled directly into M3MAR.RevitAddin -->
+    <Compile Remove="ref-stubs\**" />
+    <!-- Compile-time-only metadata reference assemblies (NEVER copied into add-in output!) -->
+    <ProjectReference Include="ref-stubs\RevitAPI\RevitAPI.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="ref-stubs\RevitAPIUI\RevitAPIUI.csproj" Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net48'">
+    <DefineConstants>$(DefineConstants);REVIT_NET48</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <DefineConstants>$(DefineConstants);REVIT_NET8</DefineConstants>
+  </PropertyGroup>
+</Project>

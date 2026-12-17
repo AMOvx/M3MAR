@@ -1,0 +1,504 @@
+<Window x:Class="M3MAR.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:M3MAR.UI"
+        Title="M3MAR" Width="1280" Height="840" MinWidth="1060" MinHeight="700"
+        WindowStyle="None" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Text}"
+        TextElement.Foreground="{StaticResource Text}"
+        Icon="pack://application:,,,/Assets/logo.png">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"/>
+  </WindowChrome.WindowChrome>
+
+  <Border x:Name="Frame" BorderBrush="{StaticResource Line}" BorderThickness="1">
+    <Grid x:Name="RootGrid">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="252"/>
+        <ColumnDefinition/>
+      </Grid.ColumnDefinitions>
+
+      <!-- ============ SIDEBAR ============ -->
+      <Border Background="{StaticResource Stage}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+        <Grid Margin="16,18,16,18">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+
+          <!-- Brand lockup -->
+          <StackPanel Orientation="Horizontal" Margin="4,0,0,28">
+            <ui:M3MARLogoMark x:Name="SideLogo" Width="40" Height="40" Pulse="False" ActiveGold="True" FlowDirection="LeftToRight"/>
+            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="M3MAR" FontWeight="SemiBold" FontSize="15.5"/>
+                <TextBlock Text="  معمار" Foreground="{StaticResource Accent}" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center"/>
+              </StackPanel>
+              <TextBlock x:Name="BrandSubText" Style="{StaticResource MonoT}" FontSize="10" Text="revit · codex command"/>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Navigation -->
+          <StackPanel Grid.Row="1">
+            <RadioButton x:Name="NavHome" Style="{StaticResource Nav}" GroupName="nav" IsChecked="True" Checked="Nav_Checked" Tag="Home">
+              <TextBlock x:Name="NavHomeTxt" Text="◉   Home" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+            </RadioButton>
+
+            <RadioButton x:Name="NavEnv" Style="{StaticResource Nav}" GroupName="nav" Checked="Nav_Checked" Tag="Env">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="NavEnvTxt" Text="◈   Environments" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                <Border x:Name="RevitBadge" Background="#FF1E1910" BorderBrush="{StaticResource Accent}" BorderThickness="1" CornerRadius="8" Padding="7,0" Margin="10,0,0,0" Visibility="Collapsed">
+                  <TextBlock x:Name="RevitBadgeText" FontSize="10.5" FontFamily="{StaticResource Mono}" Foreground="{StaticResource Accent}"/>
+                </Border>
+              </StackPanel>
+            </RadioButton>
+
+            <RadioButton x:Name="NavProjects" Style="{StaticResource Nav}" GroupName="nav" Checked="Nav_Checked" Tag="Projects">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="NavProjectsTxt" Text="≋   Projects &amp; Amirify" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                <Border x:Name="ProjectsBadge" Background="#FF16202A" BorderBrush="{StaticResource Line2}" BorderThickness="1" CornerRadius="8" Padding="7,0" Margin="10,0,0,0" Visibility="Collapsed">
+                  <TextBlock x:Name="ProjectsBadgeText" FontSize="10.5" FontFamily="{StaticResource Mono}" Foreground="{StaticResource Azure}"/>
+                </Border>
+              </StackPanel>
+            </RadioButton>
+
+            <RadioButton x:Name="NavBridge" Style="{StaticResource Nav}" GroupName="nav" Checked="Nav_Checked" Tag="Bridge">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="NavBridgeTxt" Text="✚   Live Bridge" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                <Border x:Name="BridgeBadge" Background="#FF0D241F" BorderBrush="{StaticResource Mint}" BorderThickness="1" CornerRadius="8" Padding="7,0" Margin="10,0,0,0" Visibility="Collapsed">
+                  <TextBlock x:Name="BridgeBadgeText" FontSize="10.5" FontFamily="{StaticResource Mono}" Foreground="{StaticResource Mint}"/>
+                </Border>
+              </StackPanel>
+            </RadioButton>
+
+            <RadioButton x:Name="NavSettings" Style="{StaticResource Nav}" GroupName="nav" Checked="Nav_Checked" Tag="Settings">
+              <TextBlock x:Name="NavSettingsTxt" Text="⚙   Settings" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+            </RadioButton>
+          </StackPanel>
+
+          <!-- Footer bridge capsule + Advanced switch -->
+          <StackPanel Grid.Row="2">
+            <Border x:Name="CorePill" CornerRadius="14" BorderThickness="1" BorderBrush="{StaticResource Line2}"
+                    Background="#FF080A0D" Padding="12,9" Margin="0,0,0,14" Cursor="Hand" MouseLeftButtonUp="CorePill_Click">
+              <StackPanel Orientation="Horizontal">
+                <Ellipse x:Name="CoreDot" Width="8" Height="8" Fill="#FF444B57" Margin="0,0,10,0"/>
+                <TextBlock x:Name="CoreText" Text="Scanning bridge…" FontSize="12.5" Foreground="{StaticResource Muted}"/>
+              </StackPanel>
+            </Border>
+            <CheckBox x:Name="AdvancedSwitch" Style="{StaticResource Switch}" Click="Advanced_Click">
+              <StackPanel>
+                <TextBlock x:Name="AdvTitleTxt" Text="Advanced" FontSize="13" FontWeight="SemiBold"/>
+                <TextBlock x:Name="AdvSubTxt" Style="{StaticResource MonoT}" FontSize="10" Text="pipes · config · logs"/>
+              </StackPanel>
+            </CheckBox>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- ============ CONTENT STAGE ============ -->
+      <Grid Grid.Column="1">
+        <ui:M3MARBlueprintField x:Name="BgGrid" Lines="9" Opacity="0.65"/>
+
+        <!-- Custom Borderless Window Chrome (always LTR top-right/end) -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,8,0" Panel.ZIndex="5" FlowDirection="LeftToRight">
+          <Button x:Name="QuickLangBtn" Style="{StaticResource Chrome}" Content="عربي / EN" Click="QuickLang_Click" FontFamily="{StaticResource Mono}" FontSize="11.5"/>
+          <Button Style="{StaticResource Chrome}" Content="—" Click="Min_Click"/>
+          <Button Style="{StaticResource Chrome}" Content="▢" Click="Max_Click"/>
+          <Button Style="{StaticResource Chrome}" Content="✕" Click="Close_Click"/>
+        </StackPanel>
+
+        <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Margin="0,46,0,0">
+          <Grid Margin="34,4,34,44" MaxWidth="1180">
+            <StackPanel>
+
+              <!-- ===== MANDATORY .NET RUNTIME VERIFICATION GATE BANNER (shown whenever required .NET is missing) ===== -->
+              <Border x:Name="RuntimeGateBanner" Style="{StaticResource Card}" Margin="0,0,0,16"
+                      BorderBrush="{StaticResource Bad}" Background="#FF14090C" Visibility="Collapsed">
+                <StackPanel>
+                  <TextBlock x:Name="GateCapTxt" Style="{StaticResource Cap}" Foreground="{StaticResource Bad}" Text="REQUIRED .NET RUNTIME MISSING — ACTION NEEDED"/>
+                  <TextBlock x:Name="GateTitleTxt" FontSize="22" FontWeight="SemiBold" Text="Install the required .NET runtime for your Revit version"/>
+                  <TextBlock x:Name="GateBodyTxt" Style="{StaticResource MutedT}" Foreground="#FFD4C7CA" Margin="0,6,0,14"/>
+                  <StackPanel x:Name="GateRuntimeList" Margin="0,0,0,14"/>
+                  <TextBlock x:Name="GateAlertTxt" Foreground="{StaticResource Warn}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,12" Visibility="Collapsed"/>
+                  <WrapPanel>
+                    <Button x:Name="GateRecheckBtn" Style="{StaticResource Primary}" Content="Re-verify Now" Click="RecheckRuntime_Click" Margin="0,0,10,6"/>
+                    <Button x:Name="GateExitBtn" Style="{StaticResource Danger}" Content="Exit M3MAR (Install &amp; Return)" Click="ExitForRuntimeInstall_Click" Margin="0,0,10,6"/>
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- Toast Status Banner -->
+              <Border x:Name="ToastBanner" Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,14"
+                      BorderBrush="{StaticResource Accent}" Background="#FF13110B" Visibility="Collapsed">
+                <Grid>
+                  <TextBlock x:Name="ToastText" Foreground="{StaticResource Text}" FontSize="13.5" VerticalAlignment="Center" Margin="0,0,40,0"/>
+                  <Button Style="{StaticResource Small}" Content="✕" HorizontalAlignment="Right" Click="DismissToast_Click"/>
+                </Grid>
+              </Border>
+
+              <!-- ================= PAGE 1: HOME ================= -->
+              <StackPanel x:Name="PageHome">
+                <!-- Hero Architectural Card -->
+                <Border Style="{StaticResource Card}" Padding="30,26">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition/>
+                      <ColumnDefinition Width="196"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock x:Name="HeroEyebrow" Style="{StaticResource Cap}" Foreground="{StaticResource Accent}" Text="SCANNING REVIT &amp; CODEX…"/>
+                      <TextBlock x:Name="HeroTitle" Style="{StaticResource H1}" FontSize="38" Text="M3MAR Precision Bridge"/>
+                      <TextBlock x:Name="HeroSubtitle" Foreground="{StaticResource Azure}" FontWeight="SemiBold" FontSize="15" Margin="0,5,0,0"/>
+                      <TextBlock x:Name="HeroSpecs" Style="{StaticResource MonoT}" Margin="0,10,0,0"/>
+                      <WrapPanel x:Name="HeroChips" Margin="0,16,0,0"/>
+                    </StackPanel>
+                    <ui:M3MARLogoMark x:Name="HeroLogo" Grid.Column="1" Width="176" Height="176" Tile="False" ActiveGold="True" FlowDirection="LeftToRight"/>
+                  </Grid>
+                </Border>
+
+                <!-- 3-Card Metric & Quick Action Row -->
+                <UniformGrid Columns="3" Margin="-8,10,-8,0">
+                  <Border Style="{StaticResource Card}" Margin="8">
+                    <StackPanel>
+                      <TextBlock x:Name="CardRevitCap" Style="{StaticResource Cap}" Text="REVIT &amp; .NET RUNTIME"/>
+                      <TextBlock x:Name="StatRevit" FontSize="22" FontWeight="SemiBold" Text="Scanning…"/>
+                      <TextBlock x:Name="StatRevitSub" Style="{StaticResource MutedT}" Margin="0,6,0,16" MinHeight="52"/>
+                      <Button x:Name="CardRevitBtn" Style="{StaticResource Primary}" Content="Verify paths" Click="GoEnv_Click" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                  </Border>
+
+                  <Border Style="{StaticResource Card}" Margin="8">
+                    <StackPanel>
+                      <TextBlock x:Name="CardProjCap" Style="{StaticResource Cap}" Text="CODEX &amp; AMIRIFY"/>
+                      <TextBlock x:Name="StatProj" FontSize="22" FontWeight="SemiBold" Text="0 Projects"/>
+                      <TextBlock x:Name="StatProjSub" Style="{StaticResource MutedT}" Margin="0,6,0,16" MinHeight="52"/>
+                      <Button x:Name="CardProjBtn" Style="{StaticResource Primary}" Content="Select &amp; blend" Click="GoProjects_Click" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                  </Border>
+
+                  <Border Style="{StaticResource Card}" Margin="8">
+                    <StackPanel>
+                      <TextBlock x:Name="CardBridgeCap" Style="{StaticResource Cap}" Text="REVIT PRECISION ADD-IN"/>
+                      <TextBlock x:Name="StatBridge" FontSize="22" FontWeight="SemiBold" Text="Checking…"/>
+                      <TextBlock x:Name="StatBridgeSub" Style="{StaticResource MutedT}" Margin="0,6,0,16" MinHeight="52"/>
+                      <Button x:Name="CardBridgeBtn" Style="{StaticResource Primary}" Content="Deploy bridge" Click="QuickDeployBridge_Click" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                  </Border>
+                </UniformGrid>
+
+                <!-- Precision Mode Selector -->
+                <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                  <StackPanel>
+                    <Grid>
+                      <TextBlock x:Name="ModeCapTxt" Style="{StaticResource Cap}" Text="ARCHITECTURAL PRECISION MODE"/>
+                      <TextBlock x:Name="ModeHintTxt" Style="{StaticResource MonoT}" HorizontalAlignment="Right" Text="governs Codex ↔ Revit execution authority"/>
+                    </Grid>
+                    <UniformGrid Columns="3">
+                      <RadioButton x:Name="ModeSafe" Style="{StaticResource Pick}" GroupName="mode" Margin="0,0,7,0" Tag="StudioSafe" Checked="Mode_Checked">
+                        <StackPanel>
+                          <TextBlock x:Name="ModeSafeTitle" Text="Studio Safe" FontWeight="SemiBold" FontSize="15"/>
+                          <TextBlock x:Name="ModeSafeDesc" Style="{StaticResource MutedT}" Margin="0,5,0,0"/>
+                        </StackPanel>
+                      </RadioButton>
+                      <RadioButton x:Name="ModeFull" Style="{StaticResource Pick}" GroupName="mode" Margin="7,0,7,0" Tag="FullArchitect" IsChecked="True" Checked="Mode_Checked">
+                        <StackPanel>
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="ModeFullTitle" Text="Full Architect" FontWeight="SemiBold" FontSize="15"/>
+                            <Border CornerRadius="6" Padding="7,2" Margin="8,0,0,0" Background="#FF211A0E" BorderBrush="{StaticResource Accent}" BorderThickness="1" VerticalAlignment="Center">
+                              <TextBlock x:Name="ModeRecBadge" Text="Recommended" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+                            </Border>
+                          </StackPanel>
+                          <TextBlock x:Name="ModeFullDesc" Style="{StaticResource MutedT}" Margin="0,5,0,0"/>
+                        </StackPanel>
+                      </RadioButton>
+                      <RadioButton x:Name="ModeAuto" Style="{StaticResource Pick}" GroupName="mode" Margin="7,0,0,0" Tag="MasterAutonomous" Checked="Mode_Checked">
+                        <StackPanel>
+                          <TextBlock x:Name="ModeAutoTitle" Text="Master Autonomous" FontWeight="SemiBold" FontSize="15"/>
+                          <TextBlock x:Name="ModeAutoDesc" Style="{StaticResource MutedT}" Margin="0,5,0,0"/>
+                        </StackPanel>
+                      </RadioButton>
+                    </UniformGrid>
+                  </StackPanel>
+                </Border>
+
+                <!-- Workspace Guidance + Quick Buttons -->
+                <Grid Margin="0,16,0,0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                      <TextBlock x:Name="TipsCapTxt" Style="{StaticResource Cap}" Text="FOR THIS WORKSPACE"/>
+                      <StackPanel x:Name="WorkspaceTips"/>
+                    </StackPanel>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Top" MinWidth="196">
+                    <Button x:Name="BtnGuide" Style="{StaticResource Ghost}" Content="Open the guide" Click="Guide_Click" Margin="0,0,0,10"/>
+                    <Button x:Name="BtnRollback" Style="{StaticResource Ghost}" Content="Rollback last phase" Click="RollbackLast_Click"/>
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+
+              <!-- ================= PAGE 2: ENVIRONMENTS & PATH CONFIRMATION ================= -->
+              <StackPanel x:Name="PageEnv" Visibility="Collapsed">
+                <Border Style="{StaticResource Card}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,24,0">
+                      <TextBlock x:Name="EnvCapTxt" Style="{StaticResource Cap}" Foreground="{StaticResource Accent}" Text="ENVIRONMENT DISCOVERY &amp; PATH CONFIRMATION"/>
+                      <TextBlock x:Name="EnvTitleTxt" Style="{StaticResource H1}" FontSize="28" Text="Confirm where Revit &amp; Codex are installed"/>
+                      <TextBlock x:Name="EnvSubTxt" Style="{StaticResource MutedT}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Button x:Name="EnvRescanBtn" Style="{StaticResource Ghost}" Content="Rescan PC" Click="Rescan_Click" Margin="0,0,10,0"/>
+                      <Button x:Name="EnvConfirmBtn" Style="{StaticResource Primary}" Content="Confirm paths &amp; deploy" Click="ConfirmPathsAndDeploy_Click"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+
+                <!-- Detected Revit Versions (2020 - 2026) -->
+                <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                  <StackPanel>
+                    <TextBlock x:Name="EnvRevitSecTxt" Style="{StaticResource Cap}" Text="DETECTED AUTODESK REVIT INSTALLATIONS (2020–2026)"/>
+                    <StackPanel x:Name="RevitListPanel"/>
+
+                    <!-- Manual Revit path confirmation / override -->
+                    <Grid Margin="0,14,0,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="130"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Margin="0,0,10,0">
+                        <TextBlock Style="{StaticResource MutedT}" FontSize="12" Text="Revit Year (2020-2026)" Margin="0,0,0,5"/>
+                        <TextBox x:Name="RevitYearBox" Text="2026"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                        <TextBlock Style="{StaticResource MutedT}" FontSize="12" Text="Confirmed Revit Installation Path (Revit.exe or folder)" Margin="0,0,0,5"/>
+                        <TextBox x:Name="RevitPathBox"/>
+                      </StackPanel>
+                      <Button x:Name="BrowseRevitBtn" Grid.Column="2" Style="{StaticResource Ghost}" Content="Browse…" VerticalAlignment="Bottom" Click="BrowseRevit_Click"/>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+
+                <!-- Detected Codex Path Confirmation -->
+                <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                  <StackPanel>
+                    <TextBlock x:Name="EnvCodexSecTxt" Style="{StaticResource Cap}" Text="OPENAI CODEX LOCATION &amp; MCP CONFIGURATION"/>
+                    <TextBlock x:Name="CodexSummaryTxt" Style="{StaticResource MutedT}" Margin="0,0,0,12"/>
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Margin="0,0,10,0">
+                        <TextBlock Style="{StaticResource MutedT}" FontSize="12" Text="Confirmed Codex Home (%USERPROFILE%\.codex)" Margin="0,0,0,5"/>
+                        <TextBox x:Name="CodexHomeBox"/>
+                      </StackPanel>
+                      <Button x:Name="BrowseCodexBtn" Grid.Column="1" Style="{StaticResource Ghost}" Content="Browse…" VerticalAlignment="Bottom" Click="BrowseCodexHome_Click"/>
+                    </Grid>
+                    <StackPanel Margin="0,12,0,0">
+                      <TextBlock Style="{StaticResource MutedT}" FontSize="12" Text="Codex CLI / Executable Path (auto-detected if on PATH)" Margin="0,0,0,5"/>
+                      <TextBox x:Name="CodexExeBox"/>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+
+                <!-- .NET Runtime Matrix Card -->
+                <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource Cap}" Text=".NET RUNTIME VERIFICATION MATRIX (REVIT 2020–2026)"/>
+                    <StackPanel x:Name="DotNetMatrixPanel"/>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <!-- ================= PAGE 3: CODEX PROJECTS & AMIRIFY FUSION ================= -->
+              <StackPanel x:Name="PageProjects" Visibility="Collapsed">
+                <Border Style="{StaticResource Card}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,24,0">
+                      <TextBlock x:Name="ProjCapTxt" Style="{StaticResource Cap}" Foreground="{StaticResource Accent}" Text="CODEX PROJECTS &amp; AMIRIFY KNOWLEDGE GRAPH FUSION"/>
+                      <TextBlock x:Name="ProjTitleTxt" Style="{StaticResource H1}" FontSize="28" Text="Which project do you want to work on or enhance?"/>
+                      <TextBlock x:Name="ProjSubTxt" Style="{StaticResource MutedT}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Button Style="{StaticResource Ghost}" Content="↻" Click="Rescan_Click" Margin="0,0,10,0"/>
+                      <Button x:Name="AddProjectBtn" Style="{StaticResource Primary}" Content="+ Add project folder" Click="AddCustomProject_Click"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+
+                <StackPanel x:Name="ProjectsListPanel" Margin="0,14,0,0"/>
+              </StackPanel>
+
+              <!-- ================= PAGE 4: LIVE BRIDGE & TELEMETRY ================= -->
+              <StackPanel x:Name="PageBridge" Visibility="Collapsed">
+                <Border Style="{StaticResource Card}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,24,0">
+                      <TextBlock x:Name="BridgeCapTxt" Style="{StaticResource Cap}" Foreground="{StaticResource Mint}" Text="LIVE REVIT NAMED PIPE &amp; CODE-MODE TELEMETRY"/>
+                      <TextBlock x:Name="BridgeTitleTxt" Style="{StaticResource H1}" FontSize="28" Text="Sub-millisecond local Codex ↔ Revit link"/>
+                      <TextBlock x:Name="BridgeSubTxt" Style="{StaticResource MutedT}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Button x:Name="StartTrayBtn" Style="{StaticResource Primary}" Content="Start Tray Bridge" Click="StartTray_Click"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+
+                <!-- Telemetry KPI Strip -->
+                <UniformGrid Columns="3" Margin="-8,12,-8,0">
+                  <Border Style="{StaticResource Card}" Margin="8">
+                    <StackPanel>
+                      <TextBlock Style="{StaticResource Cap}" Text="MCP TOOL CALLS"/>
+                      <TextBlock x:Name="KpiCalls" FontSize="28" FontWeight="SemiBold" Text="0"/>
+                      <TextBlock x:Name="KpiLastTool" Style="{StaticResource MonoT}" Margin="0,4,0,0" Text="idle"/>
+                    </StackPanel>
+                  </Border>
+                  <Border Style="{StaticResource Card}" Margin="8">
+                    <StackPanel>
+                      <TextBlock Style="{StaticResource Cap}" Text="ELEMENTS AUTHORED"/>
+                      <TextBlock x:Name="KpiElements" FontSize="28" FontWeight="SemiBold" Foreground="{StaticResource Accent}" Text="0"/>
+                      <TextBlock Style="{StaticResource MonoT}" Margin="0,4,0,0" Text="atomic TransactionGroup phases"/>
+                    </StackPanel>
+                  </Border>
+                  <Border Style="{StaticResource Card}" Margin="8">
+                    <StackPanel>
+                      <TextBlock Style="{StaticResource Cap}" Text="EST. TOKENS SAVED"/>
+                      <TextBlock x:Name="KpiTokensSaved" FontSize="28" FontWeight="SemiBold" Foreground="{StaticResource Mint}" Text="0"/>
+                      <TextBlock Style="{StaticResource MonoT}" Margin="0,4,0,0" Text="vs 170-tool legacy Revit MCPs"/>
+                    </StackPanel>
+                  </Border>
+                </UniformGrid>
+
+                <!-- Active Revit Pipe Sessions -->
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource Cap}" Text="CONNECTED AUTODESK REVIT SESSIONS (NAMED PIPES)"/>
+                    <StackPanel x:Name="LiveSessionsPanel"/>
+                  </StackPanel>
+                </Border>
+
+                <!-- Checkpoints & Rollback -->
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                  <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                      <TextBlock x:Name="BridgeCpTxt" Style="{StaticResource Cap}" Text="PHASE CHECKPOINTS &amp; STUDIO UNDO LEDGER"/>
+                      <Button Style="{StaticResource Small}" Content="Rollback last phase" HorizontalAlignment="Right" VerticalAlignment="Top" Click="RollbackLast_Click"/>
+                    </Grid>
+                    <StackPanel x:Name="CheckpointsPanel"/>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <!-- ================= PAGE 5: SETTINGS ================= -->
+              <StackPanel x:Name="PageSettings" Visibility="Collapsed">
+                <Border Style="{StaticResource Card}">
+                  <StackPanel>
+                    <CheckBox x:Name="SetArabic" Style="{StaticResource Switch}" Click="SetArabic_Click" Margin="0,0,0,18">
+                      <StackPanel>
+                        <TextBlock x:Name="SetLangTitle" Text="Arabic Interface (العربية)" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="SetLangSub" Style="{StaticResource MutedT}"/>
+                      </StackPanel>
+                    </CheckBox>
+
+                    <Border Height="1" Background="{StaticResource Line}" Margin="0,0,0,18"/>
+
+                    <CheckBox x:Name="SetAutoStart" Style="{StaticResource Switch}" Click="SetAutoStart_Click" Margin="0,0,0,18">
+                      <StackPanel>
+                        <TextBlock x:Name="SetWinTitle" Text="Start M3MAR with Windows" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="SetWinSub" Style="{StaticResource MutedT}"/>
+                      </StackPanel>
+                    </CheckBox>
+
+                    <Border Height="1" Background="{StaticResource Line}" Margin="0,0,0,18"/>
+
+                    <CheckBox x:Name="SetStayTray" Style="{StaticResource Switch}" Click="SetStayTray_Click" Margin="0,0,0,18">
+                      <StackPanel>
+                        <TextBlock x:Name="SetTrayTitle" Text="Stay in system tray when closing" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="SetTraySub" Style="{StaticResource MutedT}"/>
+                      </StackPanel>
+                    </CheckBox>
+
+                    <Border Height="1" Background="{StaticResource Line}" Margin="0,0,0,18"/>
+
+                    <CheckBox x:Name="SetReadOnly" Style="{StaticResource Switch}" Click="SetReadOnly_Click" Margin="0,0,0,18">
+                      <StackPanel>
+                        <TextBlock x:Name="SetRoTitle" Text="Read-Only Safety Shield" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="SetRoSub" Style="{StaticResource MutedT}"/>
+                      </StackPanel>
+                    </CheckBox>
+
+                    <Border Height="1" Background="{StaticResource Line}" Margin="0,0,0,18"/>
+
+                    <CheckBox x:Name="SetAdvanced" Style="{StaticResource Switch}" Click="SetAdvanced_Click">
+                      <StackPanel>
+                        <TextBlock x:Name="SetAdvTitle" Text="Show advanced controls" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="SetAdvSub" Style="{StaticResource MutedT}"/>
+                      </StackPanel>
+                    </CheckBox>
+                  </StackPanel>
+                </Border>
+
+                <!-- 9 Code-Mode MCP Tools Quick Reference Card -->
+                <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                  <StackPanel>
+                    <TextBlock x:Name="SetToolsCap" Style="{StaticResource Cap}" Text="THE 11 M3MAR COGNITIVE CODE-MODE MCP TOOLS &amp; 5-MIND ENGINE"/>
+                    <UniformGrid Columns="2">
+                      <Border Background="#FF0C0F14" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,8,0">
+                        <StackPanel>
+                          <TextBlock FontFamily="{StaticResource Mono}" Foreground="{StaticResource Accent}" FontWeight="SemiBold" Text="revit_simulate · revit_spatial_graph · revit_inspect_api"/>
+                          <TextBlock Style="{StaticResource MutedT}" Margin="0,4,0,0" Text="World-first Shadow-World rehearsal (rollbacks safely), 3D Clash/Floating Radar + live BIM→Amirify graph.json injection, and live RevitAPI.dll oracle."/>
+                        </StackPanel>
+                      </Border>
+                      <Border Background="#FF0C0F14" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="8,0,0,0">
+                        <StackPanel>
+                          <TextBlock FontFamily="{StaticResource Mono}" Foreground="{StaticResource Mint}" FontWeight="SemiBold" Text="revit_batch · revit_family_forge · revit_eye · INTENT_DNA"/>
+                          <TextBlock Style="{StaticResource MutedT}" Margin="0,4,0,0" Text="Atomic Ctrl+Z phases, M3Climate astronomical solar geometry, parametric .rfa Family Forge, visual 3D self-audit, and Amirify DNA sync."/>
+                        </StackPanel>
+                      </Border>
+                    </UniformGrid>
+                  </StackPanel>
+                </Border>
+
+                <!-- Utility Action Row -->
+                <WrapPanel Margin="0,16,0,0">
+                  <Button x:Name="BtnSetGuide" Style="{StaticResource Ghost}" Content="Open the guide" Click="Guide_Click" Margin="0,0,10,8"/>
+                  <Button x:Name="BtnOpenCodex" Style="{StaticResource Ghost}" Content="Open Codex folder" Click="OpenCodexFolder_Click" Margin="0,0,10,8"/>
+                  <Button x:Name="BtnOpenAddins" Style="{StaticResource Ghost}" Content="Open Revit Addins" Click="OpenRevitAddins_Click" Margin="0,0,10,8"/>
+                  <Button x:Name="BtnOpenData" Style="{StaticResource Ghost}" Content="Open M3MAR data" Click="OpenDataFolder_Click" Margin="0,0,10,8"/>
+                </WrapPanel>
+
+                <!-- Advanced Raw Config Preview -->
+                <Border x:Name="AdvancedDiagnosticsCard" Style="{StaticResource Card}" Margin="0,12,0,0" Visibility="Collapsed">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource Cap}" Foreground="{StaticResource Azure}" Text="ADVANCED · CODEX CONFIG.TOML &amp; PIPE DIAGNOSTICS"/>
+                    <TextBlock x:Name="AdvancedConfigPreview" Style="{StaticResource MonoT}" Foreground="#FFB9C2D0"/>
+                  </StackPanel>
+                </Border>
+
+                <TextBlock x:Name="AboutText" Style="{StaticResource MonoT}" Margin="4,18,0,0"/>
+              </StackPanel>
+
+            </StackPanel>
+          </Grid>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>
