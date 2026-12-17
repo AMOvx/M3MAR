@@ -34,7 +34,8 @@ const WM_TRAY_REFRESH: u32 = WM_APP + 2;
 const MENU_OPEN: usize = 1001;
 const MENU_TOGGLE_SHIELD: usize = 1002;
 const MENU_OPEN_CODEX: usize = 1003;
-const MENU_QUIT: usize = 1004;
+const MENU_OPEN_LOGS: usize = 1004;
+const MENU_QUIT: usize = 1005;
 
 pub trait TrayCallbacks: Send + Sync + 'static {
     fn on_toggle_shield(&self);
@@ -224,6 +225,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
                         std::thread::spawn(move || cb.on_toggle_shield());
                     }
                     MENU_OPEN_CODEX => open_codex_folder(),
+                    MENU_OPEN_LOGS => open_logs_folder(),
                     MENU_QUIT => {
                         let cb = Arc::clone(&st.callbacks);
                         std::thread::spawn(move || cb.on_quit());
@@ -272,6 +274,7 @@ unsafe fn show_context_menu(hwnd: HWND) {
         "Enable Read-Only Shield"
     };
     let codex_lbl = if is_ar { "فتح مجلد إعدادات Codex" } else { "Open Codex Config Folder" };
+    let logs_lbl = if is_ar { "فتح مجلد سجلات الدعم (Logs)" } else { "Open Support Logs Folder" };
     let quit_lbl = if is_ar { "إنهاء معمار بالكامل" } else { "Quit M3MAR" };
 
     AppendMenuW(menu, MF_STRING, MENU_OPEN, wide(open_lbl).as_ptr());
@@ -279,6 +282,7 @@ unsafe fn show_context_menu(hwnd: HWND) {
     AppendMenuW(menu, MF_STRING, MENU_OPEN, wide(status_lbl).as_ptr());
     AppendMenuW(menu, MF_STRING, MENU_TOGGLE_SHIELD, wide(shield_lbl).as_ptr());
     AppendMenuW(menu, MF_STRING, MENU_OPEN_CODEX, wide(codex_lbl).as_ptr());
+    AppendMenuW(menu, MF_STRING, MENU_OPEN_LOGS, wide(logs_lbl).as_ptr());
     AppendMenuW(menu, MF_SEPARATOR, 0, null());
     AppendMenuW(menu, MF_STRING, MENU_QUIT, wide(quit_lbl).as_ptr());
 
@@ -296,9 +300,13 @@ fn launch_ui() {
         let candidate = dir.join(name);
         if candidate.exists() {
             const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-            let _ = Command::new(candidate)
-                .creation_flags(CREATE_NO_WINDOW)
-                .spawn();
+            if Command::new(&candidate).creation_flags(CREATE_NO_WINDOW).spawn().is_err() {
+                // Fallback via ShellExecute (cmd start) if requireAdministrator triggers elevation
+                let _ = Command::new("cmd.exe")
+                    .args(["/c", "start", "", &candidate.to_string_lossy()])
+                    .creation_flags(CREATE_NO_WINDOW)
+                    .spawn();
+            }
             return;
         }
     }
@@ -306,5 +314,10 @@ fn launch_ui() {
 
 fn open_codex_folder() {
     let dir = util::codex_home_dir();
+    let _ = Command::new("explorer.exe").arg(dir).spawn();
+}
+
+fn open_logs_folder() {
+    let dir = util::m3mar_logs_dir();
     let _ = Command::new("explorer.exe").arg(dir).spawn();
 }

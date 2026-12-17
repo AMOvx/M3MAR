@@ -62,6 +62,7 @@ namespace M3MAR.Core
         private const string ArpKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\M3MAR";
         private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string RunValue = "M3MAR";
+        private const string StartupTaskName = "M3MAR Startup";
 
         public static string ExePath => Environment.ProcessPath
             ?? Process.GetCurrentProcess().MainModule?.FileName
@@ -262,19 +263,38 @@ namespace M3MAR.Core
         {
             try
             {
-                using var k = Registry.CurrentUser.CreateSubKey(RunKey);
                 if (enabled)
                 {
                     string dir = installDir ?? DefaultInstallDir;
                     string uiExe = Path.Combine(dir, "M3MAR.exe");
-                    k.SetValue(RunValue, $"\"{uiExe}\" --startup");
+                    string tr = $"\\\"{uiExe}\\\" --startup";
+                    var res = Elevation.RunHidden(
+                        "schtasks.exe",
+                        $"/Create /TN \"{StartupTaskName}\" /TR \"{tr}\" /SC ONLOGON /RL HIGHEST /F",
+                        10000);
+                    M3Logger.Info("STARTUP", $"SetAutoStart(true) TaskScheduler exit={res.ExitCode} out={res.Output}");
+                    if (res.ExitCode == 0)
+                    {
+                        // Remove legacy HKCU Run entry so Windows never blocks elevated EXE at logon
+                        using var k = Registry.CurrentUser.CreateSubKey(RunKey);
+                        k.DeleteValue(RunValue, false);
+                        return;
+                    }
+                    using var fallback = Registry.CurrentUser.CreateSubKey(RunKey);
+                    fallback.SetValue(RunValue, $"\"{uiExe}\" --startup");
                 }
                 else
                 {
+                    var res = Elevation.RunHidden("schtasks.exe", $"/Delete /TN \"{StartupTaskName}\" /F", 8000);
+                    M3Logger.Info("STARTUP", $"SetAutoStart(false) TaskScheduler delete exit={res.ExitCode}");
+                    using var k = Registry.CurrentUser.CreateSubKey(RunKey);
                     k.DeleteValue(RunValue, false);
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                M3Logger.Error("STARTUP", $"SetAutoStart({enabled}) error", ex);
+            }
         }
 
         public static void CreateShortcut(string link, string target, string args = "")
@@ -308,6 +328,12 @@ namespace M3MAR.Core
             k.SetValue("NoModify", 1, RegistryValueKind.DWord);
             k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
             k.SetValue("EstimatedSize", (int)(bytes / 1024), RegistryValueKind.DWord);
+        }
+
+        public static void LaunchElevatedDirect(string path)
+        {
+            M3Logger.Info("SETUP", $"Launching elevated executable directly: {path}");
+            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
         }
 
         public static void LaunchAsUser(string path)

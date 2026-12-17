@@ -21,14 +21,19 @@ namespace M3MAR.RevitAddin
             try
             {
                 RevitYear = int.TryParse(application.ControlledApplication.VersionNumber, out int y) ? y : 2026;
+                M3RevitLogger.Configure(RevitYear);
                 _startedUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 int pid = Process.GetCurrentProcess().Id;
+
+                M3RevitLogger.Info("STARTUP",
+                    $"M3MAR.RevitAddin loading inside Revit {RevitYear} | CLR={Environment.Version} | 64bit={Environment.Is64BitProcess} | Assembly={Assembly.GetExecutingAssembly().Location}");
 
                 var handler = new M3ExternalEventHandler(RevitYear);
                 var externalEvent = ExternalEvent.Create(handler);
 
                 PipeServer = new M3PipeServer(RevitYear, pid, externalEvent, handler);
                 PipeServer.Start();
+                M3RevitLogger.Info("STARTUP", $"Named Pipe server started on {PipeServer.FullPipePath}");
 
                 string sessionsDir = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -47,14 +52,17 @@ namespace M3MAR.RevitAddin
                 application.ControlledApplication.DocumentOpened += (_, e) =>
                 {
                     var doc = e.Document;
+                    M3RevitLogger.Info("DOC", $"Document opened: '{doc?.Title}' ({doc?.PathName})");
                     WriteHeartbeat(pid, doc?.Title ?? string.Empty, doc?.PathName ?? string.Empty);
                 };
 
                 BuildRibbon(application);
+                M3RevitLogger.Info("STARTUP", "M3MAR Ribbon & bridge initialized successfully.");
                 return Result.Succeeded;
             }
-            catch
+            catch (Exception ex)
             {
+                M3RevitLogger.Error("STARTUP", "OnStartup failed", ex);
                 return Result.Succeeded;
             }
         }
@@ -63,6 +71,7 @@ namespace M3MAR.RevitAddin
         {
             try
             {
+                M3RevitLogger.Info("SHUTDOWN", "Revit closing — shutting down M3MAR Named Pipe & cleaning session heartbeat.");
                 application.DialogBoxShowing -= OnDialogBoxShowing;
                 PipeServer?.Dispose();
                 if (!string.IsNullOrEmpty(_sessionFile) && File.Exists(_sessionFile))
@@ -70,7 +79,10 @@ namespace M3MAR.RevitAddin
                     File.Delete(_sessionFile);
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                M3RevitLogger.Error("SHUTDOWN", "OnShutdown error", ex);
+            }
             return Result.Succeeded;
         }
 
@@ -81,14 +93,19 @@ namespace M3MAR.RevitAddin
             {
                 if (e is TaskDialogShowingEventArgs td)
                 {
+                    M3RevitLogger.Warn("SHIELD", $"Auto-dismissing TaskDialog during automation: DialogId={td.DialogId}");
                     td.OverrideResult((int)M3Enum.Parse<TaskDialogResult>("Ok"));
                 }
                 else if (e is MessageBoxShowingEventArgs)
                 {
+                    M3RevitLogger.Warn("SHIELD", "Auto-dismissing MessageBox during automation.");
                     e.OverrideResult(1);
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                M3RevitLogger.Error("SHIELD", "OnDialogBoxShowing override error", ex);
+            }
         }
 
         private static void WriteHeartbeat(int pid, string docTitle, string docPath)

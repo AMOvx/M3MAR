@@ -83,11 +83,13 @@ namespace M3MAR.UI
                 status.Text = "Removing Revit 2020–2026 add-in manifests, tray bridge, shortcuts & Program Files…";
                 try
                 {
+                    M3Logger.Info("UNINSTALL", $"Uninstall started (keepUserSettings={keepData.IsChecked == true})");
                     await Installer.UninstallAsync(keepData.IsChecked == true);
                     status.Text = "M3MAR has been cleanly removed. Your Codex projects and Amirify knowledge graphs were preserved.";
                 }
                 catch (Exception ex)
                 {
+                    M3Logger.Error("UNINSTALL", "Uninstall encountered an issue", ex);
                     status.Text = "Uninstall encountered an issue: " + ex.Message;
                 }
                 cancel.Content = "Close";

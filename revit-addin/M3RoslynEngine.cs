@@ -129,6 +129,7 @@ namespace M3MAR.DynamicScripts
             if (!CompileAndInvoke(fullSource, headerLines, "M3MAR.DynamicScripts.ScriptRunner", "Run",
                 new object[] { uiapp, uidoc, doc, revitYear, createdIds, log }, out string err))
             {
+                M3RevitLogger.Error("ROSLYN", $"Project script failed: {err}");
                 res.Success = false;
                 res.Error = err;
                 res.Log = log.ToString().Trim();
@@ -151,6 +152,7 @@ namespace M3MAR.DynamicScripts
             if (!CompileAndInvoke(fullSource, headerLines, "M3MAR.DynamicScripts.FamilyScriptRunner", "Run",
                 new object[] { familyDoc, familyDoc.Application, revitYear, log }, out string err))
             {
+                M3RevitLogger.Error("ROSLYN", $"Family script failed: {err}");
                 res.Success = false;
                 res.Error = err;
                 res.Log = log.ToString().Trim();

@@ -356,6 +356,7 @@
                       <TextBlock x:Name="BridgeSubTxt" Style="{StaticResource MutedT}" Margin="0,6,0,0"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Button x:Name="BridgeExportLogsBtn" Style="{StaticResource Ghost}" Content="Export Support Logs (.zip)" Click="ExportLogs_Click" Margin="0,0,10,0"/>
                       <Button x:Name="StartTrayBtn" Style="{StaticResource Primary}" Content="Start Tray Bridge" Click="StartTray_Click"/>
                     </StackPanel>
                   </Grid>
@@ -478,6 +479,8 @@
 
                 <!-- Utility Action Row -->
                 <WrapPanel Margin="0,16,0,0">
+                  <Button x:Name="BtnExportLogs" Style="{StaticResource GoldBtn}" Content="Export Support Logs (.zip)" Click="ExportLogs_Click" Margin="0,0,10,8"/>
+                  <Button x:Name="BtnOpenLogs" Style="{StaticResource Ghost}" Content="Open Logs Folder" Click="OpenLogs_Click" Margin="0,0,10,8"/>
                   <Button x:Name="BtnSetGuide" Style="{StaticResource Ghost}" Content="Open the guide" Click="Guide_Click" Margin="0,0,10,8"/>
                   <Button x:Name="BtnOpenCodex" Style="{StaticResource Ghost}" Content="Open Codex folder" Click="OpenCodexFolder_Click" Margin="0,0,10,8"/>
                   <Button x:Name="BtnOpenAddins" Style="{StaticResource Ghost}" Content="Open Revit Addins" Click="OpenRevitAddins_Click" Margin="0,0,10,8"/>

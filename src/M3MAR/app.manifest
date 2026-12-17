@@ -4,8 +4,8 @@
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>
       <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
-        <!-- Normal dashboard launches asInvoker; setup and uninstall modes auto-elevate via UAC -->
-        <requestedExecutionLevel level="asInvoker" uiAccess="false" />
+        <!-- Always run M3MAR at Administrator level so Program Files, ProgramData Revit Addins, Task Scheduler, and student project operations never hit permission errors -->
+        <requestedExecutionLevel level="requireAdministrator" uiAccess="false" />
       </requestedPrivileges>
     </security>
   </trustInfo>

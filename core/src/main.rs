@@ -73,6 +73,16 @@ fn run_daemon(with_tray: bool) {
 
     let stop_flag = Arc::new(AtomicBool::new(false));
     let cfg = settings::load_settings();
+    util::write_log_level(
+        "INFO",
+        "DAEMON",
+        &format!(
+            "Starting M3MARCore daemon (tray={}, read_only={}, exe={})",
+            with_tray,
+            cfg.read_only_shield,
+            util::exe_path().display()
+        ),
+    );
 
     if with_tray {
         let callbacks = Arc::new(DaemonTrayCallbacks {
@@ -102,6 +112,16 @@ fn run_daemon(with_tray: bool) {
                 let active = !sessions.is_empty();
                 let ro = settings::load_settings().read_only_shield;
                 if active != last_active || ro != last_ro {
+                    util::write_log_level(
+                        "INFO",
+                        "WATCHER",
+                        &format!(
+                            "Revit bridge state changed: linked={} sessions={} read_only={}",
+                            active,
+                            sessions.len(),
+                            ro
+                        ),
+                    );
                     let tip = if active {
                         let s = &sessions[0];
                         format!(
@@ -145,7 +165,9 @@ fn main() {
 
     match args[0].as_str() {
         "--mcp" => {
+            util::write_log_level("INFO", "MCP", &format!("MCP stdio server started (exe={})", util::exe_path().display()));
             mcp::run_stdio_server();
+            util::write_log_level("INFO", "MCP", "MCP stdio server closed cleanly");
         }
         "--daemon" => {
             let with_tray = args.iter().any(|a| a == "--tray") || !args.iter().any(|a| a == "--no-tray");
@@ -153,6 +175,18 @@ fn main() {
         }
         "--scan" => {
             let scan = scanner::run_full_scan();
+            util::write_log_level(
+                "INFO",
+                "SCAN",
+                &format!(
+                    "revit={} live_sessions={} runtime_gate_blocked={} codex_detected={} projects={}",
+                    scan.revit_installations.len(),
+                    scan.live_revit_sessions.len(),
+                    scan.runtime_gate_blocked,
+                    scan.codex.detected,
+                    scan.projects.len()
+                ),
+            );
             println!("{}", serde_json::to_string(&scan).unwrap_or_else(|_| "{}".into()));
         }
         "--blend" => {
@@ -178,8 +212,23 @@ fn main() {
                 }
             }
             match fusion::blend_project_with_m3mar(&project_path, revit_year, global) {
-                Ok(res) => println!("{}", serde_json::to_string(&res).unwrap_or_else(|_| "{}".into())),
+                Ok(res) => {
+                    util::write_log_level(
+                        "INFO",
+                        "BLEND",
+                        &format!(
+                            "Blended project={} revit_year={:?} amirify_detected={} amirify_nodes={} files_written={}",
+                            res.project_path,
+                            revit_year,
+                            res.amirify_detected,
+                            res.amirify_nodes,
+                            res.files_written.len()
+                        ),
+                    );
+                    println!("{}", serde_json::to_string(&res).unwrap_or_else(|_| "{}".into()));
+                }
                 Err(e) => {
+                    util::write_log_level("ERROR", "BLEND", &format!("Blend failed for project={project_path}: {e}"));
                     println!("{}", json!({ "success": false, "message": e }));
                     std::process::exit(1);
                 }
@@ -223,8 +272,12 @@ fn main() {
         }
         "--install-global-skill" => {
             match fusion::install_global_skill_only() {
-                Ok(files) => println!("{}", json!({ "ok": true, "files_written": files })),
+                Ok(files) => {
+                    util::write_log_level("INFO", "SKILL", &format!("Installed global m3mar-architect skill ({} files)", files.len()));
+                    println!("{}", json!({ "ok": true, "files_written": files }));
+                }
                 Err(e) => {
+                    util::write_log_level("ERROR", "SKILL", &format!("Global skill install failed: {e}"));
                     println!("{}", json!({ "ok": false, "error": e }));
                     std::process::exit(1);
                 }

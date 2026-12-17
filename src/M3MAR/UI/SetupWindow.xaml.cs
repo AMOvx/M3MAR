@@ -284,9 +284,11 @@ namespace M3MAR.UI
 
             try
             {
+                M3Logger.Info("SETUP", $"Install started -> dir={_dir} addins={wantAddins} codex={wantCodex} desktop={wantDesktop}");
                 MarkActive(rCopy);
                 SetProgress(0.12, "Installing M3MAR", _dir);
                 await Task.Run(() => Installer.CopyAppAndAssets(_dir));
+                M3Logger.Info("SETUP", $"Step 1 complete: copied app, Rust core, net48/net8 addins & guide into {_dir}");
                 await Task.Delay(240);
                 MarkDone(rCopy, true, "M3MAR.exe · M3MARCore.exe · net48 & net8 add-ins · guide");
                 SetProgress(0.36);
@@ -297,10 +299,12 @@ namespace M3MAR.UI
                     SetProgress(0.48, "Deploying Revit Add-ins", @"Writing All-Users manifests to C:\ProgramData\Autodesk\Revit\Addins\");
                     int[] years = _scan.RevitInstallations.Select(r => r.Year).ToArray();
                     string detail = await Task.Run(() => Installer.DeployRevitAddinsSystemWide(_dir, years));
+                    M3Logger.Info("SETUP", $"Step 2 complete: {detail}");
                     MarkDone(rAddin, true, detail);
                 }
                 else
                 {
+                    M3Logger.Info("SETUP", "Step 2 skipped by user option");
                     MarkDone(rAddin, false, "skipped · can be deployed later from Environments");
                 }
                 SetProgress(0.64);
@@ -310,10 +314,12 @@ namespace M3MAR.UI
                 {
                     SetProgress(0.74, "Configuring Codex MCP", "Writing [mcp_servers.m3mar] & multi_agent = true");
                     string cfgPath = await Task.Run(() => Installer.RegisterCodexMcp(_dir));
+                    M3Logger.Info("SETUP", $"Step 3 complete: {cfgPath}");
                     MarkDone(rCodex, true, cfgPath);
                 }
                 else
                 {
+                    M3Logger.Info("SETUP", "Step 3 skipped by user option");
                     MarkDone(rCodex, false, "skipped · can be registered when blending a project");
                 }
                 SetProgress(0.84);
@@ -328,6 +334,7 @@ namespace M3MAR.UI
                     cfg.StayInTrayOnClose = true;
                     client.SaveSettings(cfg);
                 });
+                M3Logger.Info("SETUP", $"Step 4 complete: saved preferences (lang={(_arabic ? "ar" : "en")})");
                 MarkDone(rPrefs, true, _arabic ? "العربية (RTL) · Tray Bridge enabled" : "English (LTR) · Tray Bridge enabled");
                 SetProgress(0.92);
 
@@ -340,6 +347,7 @@ namespace M3MAR.UI
                     if (wantDesktop) Installer.CreateShortcut(Installer.DesktopLink, uiExe);
                     Installer.RegisterAppsAndFeatures(_dir);
                 });
+                M3Logger.Info("SETUP", "Step 5 complete: shortcuts and Apps & features registration written");
                 MarkDone(rReg, true, "Start Menu" + (wantDesktop ? " · Desktop" : "") + " · Apps & features");
 
                 SetProgress(1.0, "M3MAR installed.", "All components verified.");
@@ -350,9 +358,10 @@ namespace M3MAR.UI
             }
             catch (Exception ex)
             {
+                M3Logger.Error("SETUP", "Setup failed with exception", ex);
                 StepTitle.Text = "Setup encountered a problem";
                 StepDetail.Text = ex.Message;
-                Hint.Text = "check administrator permissions";
+                Hint.Text = @"full details saved in %LOCALAPPDATA%\M3MAR\logs\m3mar-app.log";
             }
             finally
             {
@@ -373,9 +382,12 @@ namespace M3MAR.UI
                 if (FinGuide.IsChecked == true && File.Exists(guideHtml))
                     Installer.LaunchAsUser(guideHtml);
                 if (FinLaunch.IsChecked == true && File.Exists(uiExe))
-                    Installer.LaunchAsUser(uiExe);
+                    Installer.LaunchElevatedDirect(uiExe);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                M3Logger.Error("SETUP", "Finish_Click error", ex);
+            }
             Close();
         }
     }

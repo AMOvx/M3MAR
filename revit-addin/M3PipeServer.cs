@@ -40,14 +40,29 @@ namespace M3MAR.RevitAddin
         {
             while (_queue.TryDequeue(out var work))
             {
+                var sw = System.Diagnostics.Stopwatch.StartNew();
                 try
                 {
                     M3MarApplication.IsAutomationActive = true;
+                    M3RevitLogger.Info("DISPATCH", $"Executing tool={work.Tool} project='{work.ProjectPath}'");
                     var response = _dispatcher.Dispatch(app, work.Tool, work.Arguments, work.ProjectPath);
+                    sw.Stop();
+                    bool ok = !response.TryGetValue("ok", out var okv) || (okv is bool b && b);
+                    if (ok)
+                    {
+                        M3RevitLogger.Info("DISPATCH", $"Completed tool={work.Tool} ok=true elapsed_ms={sw.ElapsedMilliseconds}");
+                    }
+                    else
+                    {
+                        string errMsg = response.TryGetValue("error", out var ev) ? (ev?.ToString() ?? "") : "";
+                        M3RevitLogger.Error("DISPATCH", $"Completed tool={work.Tool} ok=false elapsed_ms={sw.ElapsedMilliseconds} error={errMsg}");
+                    }
                     work.Completion.TrySetResult(M3Json.Serialize(response));
                 }
                 catch (Exception ex)
                 {
+                    sw.Stop();
+                    M3RevitLogger.Error("DISPATCH", $"Unhandled exception in tool={work.Tool} elapsed_ms={sw.ElapsedMilliseconds}", ex);
                     var err = new Dictionary<string, object?>
                     {
                         ["ok"] = false,
@@ -110,8 +125,9 @@ namespace M3MAR.RevitAddin
                     server?.Dispose();
                     break;
                 }
-                catch
+                catch (Exception ex)
                 {
+                    M3RevitLogger.Error("PIPE", $"ListenLoop error on {FullPipePath}", ex);
                     server?.Dispose();
                     await Task.Delay(200, ct).ConfigureAwait(false);
                 }
@@ -141,18 +157,26 @@ namespace M3MAR.RevitAddin
                     var execTask = _handler.EnqueueAsync(_externalEvent, work);
                     var completed = await Task.WhenAny(execTask, Task.Delay(TimeSpan.FromMinutes(4), ct)).ConfigureAwait(false);
 
-                    string reply = completed == execTask
-                        ? await execTask.ConfigureAwait(false)
-                        : M3Json.Serialize(new Dictionary<string, object?>
+                    string reply;
+                    if (completed == execTask)
+                    {
+                        reply = await execTask.ConfigureAwait(false);
+                    }
+                    else
+                    {
+                        M3RevitLogger.Error("PIPE", $"Timed out after 4 minutes waiting on tool={work.Tool} (check for open modal dialog in Revit)");
+                        reply = M3Json.Serialize(new Dictionary<string, object?>
                         {
                             ["ok"] = false,
                             ["error"] = "Revit execution timed out (4 min). Check if a modal dialog is open in Revit."
                         });
+                    }
 
                     await writer.WriteLineAsync(reply).ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
+                    M3RevitLogger.Error("PIPE", "HandleClientAsync error", ex);
                     try
                     {
                         using var writer = new StreamWriter(pipe, new UTF8Encoding(false), 4096, leaveOpen: true) { AutoFlush = true };

@@ -7,10 +7,14 @@ use std::sync::Arc;
 
 use serde_json::{json, Value};
 use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
+use windows_sys::Win32::Security::{
+    InitializeSecurityDescriptor, SetSecurityDescriptorDacl, SECURITY_ATTRIBUTES,
+    SECURITY_DESCRIPTOR,
+};
 use windows_sys::Win32::Storage::FileSystem::{FlushFileBuffers, ReadFile, WriteFile, PIPE_ACCESS_DUPLEX};
 use windows_sys::Win32::System::Pipes::{
-    ConnectNamedPipe, CreateNamedPipeW, DisconnectNamedPipe, PIPE_READMODE_BYTE, PIPE_TYPE_BYTE,
-    PIPE_UNLIMITED_INSTANCES, PIPE_WAIT,
+    ConnectNamedPipe, CreateNamedPipeW, DisconnectNamedPipe, PIPE_READMODE_BYTE,
+    PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_UNLIMITED_INSTANCES, PIPE_WAIT,
 };
 
 use crate::fusion;
@@ -19,26 +23,41 @@ use crate::revit_pipe;
 use crate::scanner;
 use crate::settings;
 use crate::tray::TrayHandle;
-use crate::util::wide;
+use crate::util::{self, wide};
 
 pub const CONTROL_PIPE_NAME: &str = r"\\.\pipe\M3MAR.Control";
 
 pub fn spawn_control_server(stop_flag: Arc<AtomicBool>, tray: Option<TrayHandle>) {
     std::thread::spawn(move || {
         let pipe_w = wide(CONTROL_PIPE_NAME);
+        util::write_log_level("INFO", "IPC", &format!("Control Named Pipe server starting on {CONTROL_PIPE_NAME}"));
         while !stop_flag.load(Ordering::SeqCst) {
             unsafe {
+                // Allow local standard-user AND elevated processes to connect seamlessly,
+                // while PIPE_REJECT_REMOTE_CLIENTS strictly blocks any remote network access.
+                let mut sd: SECURITY_DESCRIPTOR = std::mem::zeroed();
+                let sd_ok = InitializeSecurityDescriptor(&mut sd as *mut _ as *mut _, 1) != 0
+                    && SetSecurityDescriptorDacl(&mut sd as *mut _ as *mut _, 1, null(), 0) != 0;
+                let sa = SECURITY_ATTRIBUTES {
+                    nLength: std::mem::size_of::<SECURITY_ATTRIBUTES>() as u32,
+                    lpSecurityDescriptor: &mut sd as *mut _ as *mut _,
+                    bInheritHandle: 0,
+                };
+                let sa_ptr = if sd_ok { &sa as *const SECURITY_ATTRIBUTES } else { null() };
+
                 let h = CreateNamedPipeW(
                     pipe_w.as_ptr(),
                     PIPE_ACCESS_DUPLEX,
-                    PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT,
+                    PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
                     PIPE_UNLIMITED_INSTANCES,
                     65536,
                     65536,
                     0,
-                    null(),
+                    sa_ptr,
                 );
                 if h.is_null() || h == INVALID_HANDLE_VALUE {
+                    let err = windows_sys::Win32::Foundation::GetLastError();
+                    util::write_log_level("ERROR", "IPC", &format!("CreateNamedPipeW failed (Win32 error {err})"));
                     std::thread::sleep(std::time::Duration::from_millis(250));
                     continue;
                 }
@@ -100,6 +119,9 @@ fn process_command(raw: &str, tray: Option<&TrayHandle>, stop_flag: &Arc<AtomicB
         return json!({ "ok": false, "error": "Invalid JSON request" });
     };
     let cmd = req.get("cmd").and_then(|s| s.as_str()).unwrap_or("");
+    if cmd != "status" {
+        util::write_log_level("INFO", "IPC", &format!("Control command received: {cmd}"));
+    }
     match cmd {
         "status" => {
             let cfg = settings::load_settings();

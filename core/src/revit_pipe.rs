@@ -69,6 +69,13 @@ pub fn send_revit_command(
             }
             Err(e) => {
                 last_err = e.to_string();
+                if attempt == 0 || attempt == 7 {
+                    crate::util::write_log_level(
+                        "WARN",
+                        "PIPE",
+                        &format!("Connect attempt {}/8 to `{pipe_name}` for tool={tool} failed: {last_err}", attempt + 1),
+                    );
+                }
                 std::thread::sleep(Duration::from_millis(60 * (attempt + 1) as u64));
             }
         }

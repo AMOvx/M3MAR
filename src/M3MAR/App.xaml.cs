@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using M3MAR.Core;
 using M3MAR.UI;
@@ -17,21 +18,35 @@ namespace M3MAR
 
         protected override void OnStartup(StartupEventArgs e)
         {
+            // Flight-recorder hooks: capture EVERY unhandled UI, background thread, or Task exception with full stack trace
             DispatcherUnhandledException += (_, ex) =>
             {
+                M3Logger.Error("CRASH_UI", "Unhandled WPF Dispatcher exception", ex.Exception);
                 ex.Handled = true;
             };
+            AppDomain.CurrentDomain.UnhandledException += (_, ex) =>
+            {
+                M3Logger.Error("CRASH_DOMAIN", $"Unhandled AppDomain exception (IsTerminating={ex.IsTerminating})", ex.ExceptionObject as Exception);
+            };
+            TaskScheduler.UnobservedTaskException += (_, ex) =>
+            {
+                M3Logger.Error("CRASH_TASK", "Unobserved Task exception", ex.Exception);
+                ex.SetObserved();
+            };
 
-            // 1. Silent Windows Startup mode (--startup): launches lightweight ~1.5 MB Rust tray bridge
+            M3Logger.Info("APP", $"Starting M3MAR v{Installer.Version} | Exe={Installer.ExePath} | Admin={Elevation.IsAdmin} | Args=[{string.Join(" ", e.Args)}]");
+
+            // 1. Silent Windows Startup mode (--startup): launches lightweight ~1.5 MB elevated Rust tray bridge
             //    with zero console window flash and immediately exits WPF to 0% GPU / 0 MB RAM.
             if (e.Args.Any(a => a.Equals("--startup", StringComparison.OrdinalIgnoreCase)))
             {
+                M3Logger.Info("APP", "Silent --startup mode: launching tray daemon and exiting WPF.");
                 CoreClient.EnsureTrayDaemonRunning();
                 Shutdown(0);
                 return;
             }
 
-            // 2. Non-destructive Setup UI Preview mode (--setup-preview <0..3> [--ar]) for verification
+            // 2. Non-destructive Setup UI Preview mode (--setup-preview <0..3> [--ar])
             int prevIdx = Array.FindIndex(e.Args, a => a.Equals("--setup-preview", StringComparison.OrdinalIgnoreCase));
             if (prevIdx >= 0)
             {
@@ -55,7 +70,8 @@ namespace M3MAR
                 {
                     dir = Installer.DefaultInstallDir;
                 }
-                Installer.DeployRevitAddinsSystemWide(dir, new[] { deployYear });
+                string detail = Installer.DeployRevitAddinsSystemWide(dir, new[] { deployYear });
+                M3Logger.Info("APP", $"--deploy-addin {deployYear} completed: {detail}");
                 Shutdown(0);
                 return;
             }
@@ -75,11 +91,18 @@ namespace M3MAR
                 return;
             }
 
-            // 5. Normal Installed App — Single-instance Command Center Dashboard
+            // 5. Normal Installed App — Always Administrator, Single-instance Command Center Dashboard
+            if (!Elevation.IsAdmin)
+            {
+                ElevateAndExit(e.Args);
+                return;
+            }
+
             _single = new Mutex(true, "M3MAR.CommandCenter.SingleInstance", out bool first);
             _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, "M3MAR.CommandCenter.Show");
             if (!first)
             {
+                M3Logger.Info("APP", "Secondary instance detected; signaling primary window to foreground.");
                 _showSignal.Set();
                 Shutdown();
                 return;
@@ -105,13 +128,17 @@ namespace M3MAR
             try
             {
                 string argLine = string.Join(" ", args.Select(a => a.Contains(' ') ? $"\"{a}\"" : a));
+                M3Logger.Info("APP", $"Elevating via UAC (runas): {Installer.ExePath} {argLine}");
                 Process.Start(new ProcessStartInfo(Installer.ExePath, argLine)
                 {
                     UseShellExecute = true,
                     Verb = "runas"
                 });
             }
-            catch { }
+            catch (Exception ex)
+            {
+                M3Logger.Warn("APP", $"UAC elevation cancelled or failed: {ex.Message}");
+            }
             Shutdown(0);
         }
 

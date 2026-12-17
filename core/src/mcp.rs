@@ -343,8 +343,15 @@ fn dispatch_tool_call(name: &str, args: Value) -> (bool, Value) {
 
     // 1. Direct local Rust handling for revit_memory_sync (zero Revit round-trip needed!)
     if name == "revit_memory_sync" {
+        let action = args.get("action").and_then(|s| s.as_str()).unwrap_or("read");
         let res = handle_memory_sync(&args, active_project);
-        record_telemetry(name, started.elapsed().as_millis() as u64, 0, None, None);
+        let elapsed = started.elapsed().as_millis() as u64;
+        util::write_log_level(
+            "INFO",
+            "MCP",
+            &format!("tool=revit_memory_sync action={action} elapsed_ms={elapsed} ok=true"),
+        );
+        record_telemetry(name, elapsed, 0, None, None);
         return (false, res);
     }
 
@@ -355,6 +362,7 @@ fn dispatch_tool_call(name: &str, args: Value) -> (bool, Value) {
         && args.get("action").and_then(|a| a.as_str()).unwrap_or("list") != "list";
 
     if cfg.read_only_shield && (is_write || is_rollback) {
+        util::write_log_level("WARN", "MCP", &format!("Blocked tool={name}: Read-Only Safety Shield is ON"));
         return (
             true,
             json!({
@@ -373,6 +381,7 @@ fn dispatch_tool_call(name: &str, args: Value) -> (bool, Value) {
     let session = match revit_pipe::resolve_target_session(target_year) {
         Ok(s) => s,
         Err(msg) => {
+            util::write_log_level("WARN", "MCP", &format!("tool={name} target_year={target_year:?} failed: {msg}"));
             return (
                 true,
                 json!({
@@ -387,6 +396,21 @@ fn dispatch_tool_call(name: &str, args: Value) -> (bool, Value) {
         Ok(mut resp) => {
             let elapsed = started.elapsed().as_millis() as u64;
             let ok = resp.get("ok").and_then(|b| b.as_bool()).unwrap_or(true);
+            let err_summary = resp
+                .get("error")
+                .and_then(|e| e.as_str())
+                .map(|s| s.chars().take(360).collect::<String>())
+                .unwrap_or_default();
+            util::write_log_level(
+                if ok { "INFO" } else { "ERROR" },
+                "MCP",
+                &format!(
+                    "tool={name} revit={} pid={} elapsed_ms={elapsed} ok={ok}{}",
+                    session.revit_year,
+                    session.pid,
+                    if err_summary.is_empty() { String::new() } else { format!(" err={err_summary}") }
+                ),
+            );
 
             // Auto-inject live 3D Revit BIM topology directly into Amirify's amirify-out/graph.json!
             if ok && name == "revit_spatial_graph" && args.get("sync_to_amirify").and_then(|b| b.as_bool()).unwrap_or(true) {
@@ -444,7 +468,14 @@ fn dispatch_tool_call(name: &str, args: Value) -> (bool, Value) {
             record_telemetry(name, elapsed, created_count as u64, eye_path, checkpoint);
             (!ok, resp)
         }
-        Err(err) => (true, json!({ "error": err })),
+        Err(err) => {
+            util::write_log_level(
+                "ERROR",
+                "MCP",
+                &format!("tool={name} pipe={} failed: {err}", session.pipe_name),
+            );
+            (true, json!({ "error": err }))
+        }
     }
 }
 

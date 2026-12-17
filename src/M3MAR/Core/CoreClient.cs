@@ -285,6 +285,7 @@ namespace M3MAR.Core
                     if (Elevation.IsAdmin)
                     {
                         string detail = Installer.DeployRevitAddinsSystemWide(installDir, new[] { revitYear });
+                        M3Logger.Info("DEPLOY", $"Deployed system-wide Revit {revitYear} add-in: {detail}");
                         return (true, $"Deployed M3MAR ({(isNet8 ? ".NET 8.0" : ".NET 4.8")}) Add-in to {detail}. Restart Revit {revitYear} if already open.");
                     }
                     try
@@ -297,12 +298,15 @@ namespace M3MAR.Core
                         p?.WaitForExit(15000);
                         if (p != null && p.ExitCode == 0)
                         {
+                            M3Logger.Info("DEPLOY", $"Elevated helper deployed Revit {revitYear} add-in.");
                             return (true, $"Deployed M3MAR ({(isNet8 ? ".NET 8.0" : ".NET 4.8")}) Add-in to Revit {revitYear} (All-Users ProgramData). Restart Revit {revitYear} if already open.");
                         }
+                        M3Logger.Warn("DEPLOY", $"Elevated helper cancelled or returned exit {p?.ExitCode}");
                         return (false, "Administrator approval was cancelled.");
                     }
                     catch (Exception ex)
                     {
+                        M3Logger.Error("DEPLOY", $"Elevation failed for Revit {revitYear}", ex);
                         return (false, $"Elevation cancelled or unavailable: {ex.Message}");
                     }
                 }
@@ -365,6 +369,7 @@ namespace M3MAR.Core
             }
             catch (Exception ex)
             {
+                M3Logger.Error("DEPLOY", $"Failed deploying add-in for Revit {revitYear}", ex);
                 return (false, $"Failed deploying add-in for Revit {revitYear}: {ex.Message}");
             }
         }
@@ -403,11 +408,17 @@ namespace M3MAR.Core
                 using var proc = Process.Start(psi);
                 if (proc == null) return string.Empty;
                 string stdout = await proc.StandardOutput.ReadToEndAsync();
+                string stderr = await proc.StandardError.ReadToEndAsync();
                 await proc.WaitForExitAsync();
+                if (proc.ExitCode != 0 || !string.IsNullOrWhiteSpace(stderr))
+                {
+                    M3Logger.Warn("CORE_CLI", $"M3MARCore.exe {arguments} exited={proc.ExitCode} stderr={stderr.Trim()}");
+                }
                 return stdout.Trim();
             }
-            catch
+            catch (Exception ex)
             {
+                M3Logger.Error("CORE_CLI", $"Failed running M3MARCore.exe {arguments}", ex);
                 return string.Empty;
             }
         }

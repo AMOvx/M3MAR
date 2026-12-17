@@ -202,6 +202,7 @@ namespace M3MAR.UI
             BridgeCapTxt.Text = L.T("bridge_cap");
             BridgeTitleTxt.Text = L.T("bridge_title");
             BridgeSubTxt.Text = L.T("bridge_sub");
+            BridgeExportLogsBtn.Content = L.T("btn_export_logs");
             StartTrayBtn.Content = L.T("bridge_start_tray");
             BridgeCpTxt.Text = L.T("bridge_checkpoints");
 
@@ -217,6 +218,8 @@ namespace M3MAR.UI
             SetAdvTitle.Text = L.T("set_adv_title");
             SetAdvSub.Text = L.T("set_adv_sub");
             SetToolsCap.Text = L.T("set_tools_cap");
+            BtnExportLogs.Content = L.T("btn_export_logs");
+            BtnOpenLogs.Content = L.T("btn_open_logs");
             BtnSetGuide.Content = L.T("btn_guide");
             BtnOpenCodex.Content = L.T("btn_open_codex");
             BtnOpenAddins.Content = L.T("btn_open_addins");
@@ -764,6 +767,8 @@ namespace M3MAR.UI
 
         private void ShowToast(string msg, bool isError = false)
         {
+            if (isError) M3Logger.Warn("UI_TOAST", msg);
+            else M3Logger.Info("UI_TOAST", msg);
             ToastText.Text = msg;
             ToastBanner.BorderBrush = (Brush)FindResource(isError ? "Bad" : "Accent");
             ToastBanner.Visibility = Visibility.Visible;
@@ -1042,6 +1047,24 @@ namespace M3MAR.UI
         }
 
         private void OpenDataFolder_Click(object sender, RoutedEventArgs e) => OpenUrl(CoreClient.DataDir);
+        private void OpenLogs_Click(object sender, RoutedEventArgs e) => OpenUrl(M3Logger.LogsDir);
+
+        private void ExportLogs_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                string zipPath = M3Logger.ExportSupportBundle(_scan);
+                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{zipPath}\"") { UseShellExecute = true });
+                ShowToast(L.IsArabic
+                    ? $"تم تصدير ملف السجلات الكامل بنجاح على سطح المكتب: {Path.GetFileName(zipPath)} — أرسله مباشرة للدعم."
+                    : $"Support diagnostic bundle saved to Desktop: {Path.GetFileName(zipPath)} — send this single file for instant diagnosis.");
+            }
+            catch (Exception ex)
+            {
+                M3Logger.Error("SUPPORT", "ExportSupportBundle failed", ex);
+                ShowToast($"Could not export logs: {ex.Message}", isError: true);
+            }
+        }
 
         private void Uninstall_Click(object sender, RoutedEventArgs e)
         {

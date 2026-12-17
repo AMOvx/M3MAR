@@ -29,6 +29,7 @@ namespace M3MAR.RevitAddin
                 if (sev.Equals(warnSev))
                 {
                     CapturedWarnings.Add(desc);
+                    M3RevitLogger.Warn("FAILURES", $"Auto-deleted Revit warning: {desc}");
                     failuresAccessor.DeleteWarning(msg);
                 }
                 else
@@ -36,10 +37,12 @@ namespace M3MAR.RevitAddin
                     CapturedErrors.Add(desc);
                     if (msg.HasResolutions())
                     {
+                        M3RevitLogger.Warn("FAILURES", $"Auto-resolved Revit error: {desc}");
                         failuresAccessor.ResolveFailure(msg);
                     }
                     else
                     {
+                        M3RevitLogger.Error("FAILURES", $"Fatal unresolvable Revit failure (rolling back): {desc}");
                         hasFatal = true;
                     }
                 }
