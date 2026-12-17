@@ -180,8 +180,16 @@ pub fn scan_revit_installations(
     let mut results = Vec::new();
     for (year, (install_dir, exe_path)) in found.into_iter().rev() {
         let is_net8 = year >= 2025;
-        let addins_dir = util::revit_addins_dir(year);
-        let addin_manifest = addins_dir.join("M3MAR.addin");
+        let all_users_dir = util::revit_addins_dir_all_users(year);
+        let per_user_dir = util::revit_addins_dir(year);
+        let all_users_manifest = all_users_dir.join("M3MAR.addin");
+        let per_user_manifest = per_user_dir.join("M3MAR.addin");
+        let addin_installed = all_users_manifest.exists() || per_user_manifest.exists();
+        let active_addins_dir = if all_users_manifest.exists() {
+            all_users_dir
+        } else {
+            per_user_dir
+        };
         let is_running = live_sessions.iter().any(|s| s.revit_year == year && s.connected)
             || (!running_pids.is_empty() && year == 2026);
         results.push(RevitInstallation {
@@ -189,8 +197,8 @@ pub fn scan_revit_installations(
             display_name: format!("Autodesk Revit {year}"),
             install_dir,
             exe_path,
-            addins_dir: addins_dir.to_string_lossy().to_string(),
-            addin_installed: addin_manifest.exists(),
+            addins_dir: active_addins_dir.to_string_lossy().to_string(),
+            addin_installed,
             required_runtime_id: if is_net8 { "net8-desktop".into() } else { "net48".into() },
             required_runtime_name: if is_net8 {
                 ".NET 8.0 Desktop Runtime (x64)".into()

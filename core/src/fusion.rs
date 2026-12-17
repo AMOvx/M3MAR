@@ -76,6 +76,27 @@ fn write_skill_bundle(target_skill_dir: &Path, written: &mut Vec<String>) -> Res
     Ok(())
 }
 
+/// Installs the global M3MAR 5-Mind Cognitive Studio skill into ~/.codex/skills/m3mar-architect
+/// and ~/.agents/skills/m3mar-architect during Administrator Setup so Codex is immediately upgraded.
+pub fn install_global_skill_only() -> Result<Vec<String>, String> {
+    let cfg = settings::load_settings();
+    let codex_home = cfg
+        .confirmed_codex_home
+        .as_ref()
+        .filter(|s| !s.trim().is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(util::codex_home_dir);
+    let mut written = Vec::new();
+    let codex_global_skill = codex_home.join("skills").join("m3mar-architect");
+    write_skill_bundle(&codex_global_skill, &mut written)?;
+    let agents_global_skill = util::user_profile()
+        .join(".agents")
+        .join("skills")
+        .join("m3mar-architect");
+    write_skill_bundle(&agents_global_skill, &mut written)?;
+    Ok(written)
+}
+
 /// Non-destructively replaces or appends the M3MAR fusion block in AGENTS.md
 /// while preserving any existing `## amirify` section and user instructions 100% intact!
 fn merge_agents_md(project_dir: &Path, block: &str) -> Result<PathBuf, String> {

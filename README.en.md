@@ -25,8 +25,13 @@
 
 ---
 
-## Live Application Preview (Bilingual Arabic RTL & English LTR)
+## Live Setup Wizard & Desktop Preview (Bilingual Arabic RTL & English LTR)
 
+<p align="center">
+  <img src="docs/screenshots/setup-welcome.png" alt="M3MAR Administrator Setup Wizard" width="49%"/>
+  &nbsp;
+  <img src="docs/screenshots/setup-options.png" alt="M3MAR Setup Options" width="49%"/>
+</p>
 <p align="center">
   <img src="docs/screenshots/app-home.png" alt="M3MAR English Desktop Interface" width="49%"/>
   &nbsp;
@@ -107,11 +112,11 @@ M3MAR automatically scans installed Autodesk Revit versions (**2020 through 2026
 | **Revit 2020 – 2024** | **.NET Framework 4.8 Runtime** | `TopographySurface` / `Toposolid` (2024) | [Download .NET Framework 4.8](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48) |
 
 - **Strict Guided Recovery:** If a required `.NET` runtime is missing, M3MAR shows a prominent gate with Microsoft's official direct installer links and instructs the user to install, **exit M3MAR, and reopen M3MAR**. On relaunch, M3MAR automatically re-verifies — remaining gated and notifying again until verified installed.
-- **Zero Admin UAC Needed:** Deploys add-ins cleanly to `%APPDATA%\Autodesk\Revit\Addins\<Year>` — works seamlessly even on locked university studio laptops.
+- **Administrator Setup Wizard & Clean Uninstaller (`M3MARSetup.exe`):** Auto-elevates via UAC, installs every component cleanly into `C:\Program Files\M3MAR\` (`M3MAR.exe`, `M3MARCore.exe`, `addins\net48\`, `addins\net8\`, offline bilingual guide), deploys All-Users Revit 2020–2026 add-in manifests to `C:\ProgramData\Autodesk\Revit\Addins\<Year>`, pre-registers `[mcp_servers.m3mar]` + the global 5-Mind `m3mar-architect` skill in OpenAI Codex, creates Start Menu & Desktop shortcuts, and registers a branded uninstaller in Windows **Apps & features**.
 
 ---
 
-## Desktop Command Center Features (`M3MAR.exe`)
+## Installer & Desktop Command Center (`M3MARSetup.exe`)
 
 - **Interactive Path Discovery & Confirmation:** Automatically locates Revit (2020–2026) and OpenAI Codex (`~/.codex/config.toml`), displays exact detected locations, and asks the user to confirm or override before deploying.
 - **Codex Project Extraction & Non-Destructive `Amirify` Fusion:** Parses `config.toml` and `sessions/**/*.jsonl` to list every Codex project alongside its `Amirify` graph node/edge count, asks which project to work on or enhance, and cleanly blends `m3mar-architect` + `[mcp_servers.m3mar]` + `multi_agent = true` while preserving existing `## amirify` blocks and creating a `.bak` backup.
@@ -139,8 +144,8 @@ Prerequisites: `Rust (cargo)`, `.NET 9 SDK`, and `Python 3 + NumPy`.
 ```
 
 Staged artifacts in `dist\`:
-- `dist\M3MAR.exe` — Self-contained single-file Desktop Command Center (embeds `M3MARCore.exe`, `net48` + `net8.0-windows` Revit add-in payloads, icons, and bilingual offline guide).
-- `dist\M3MARCore.exe` — Standalone native Rust MCP server, scanner, Amirify fusion engine, and Win32 tray bridge (~800 KB).
+- `dist\M3MARSetup.exe` — All-in-one Administrator Setup Wizard, Desktop Command Center, and Uninstaller (installs `M3MAR.exe`, `M3MARCore.exe`, `net48` + `net8.0-windows` Revit add-ins, icons, and offline guide cleanly into `C:\Program Files\M3MAR\`).
+- `dist\M3MARCore.exe` — Standalone native Rust MCP server, scanner, Amirify fusion engine, and Win32 tray bridge (~830 KB).
 - `dist\SHA256SUMS.txt` — SHA-256 checksums.
 
 ---

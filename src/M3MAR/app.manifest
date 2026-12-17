@@ -4,7 +4,7 @@
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>
       <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
-        <!-- Per-user Addins (%APPDATA%) + HKCU Run + Codex config require zero admin UAC -->
+        <!-- Normal dashboard launches asInvoker; setup and uninstall modes auto-elevate via UAC -->
         <requestedExecutionLevel level="asInvoker" uiAccess="false" />
       </requestedPrivileges>
     </security>

@@ -101,6 +101,7 @@ namespace M3MAR.Core
             ["btn_open_codex"] = ("Open Codex folder", "فتح مجلد كودكس"),
             ["btn_open_addins"] = ("Open Revit Addins", "فتح إضافات ريفت"),
             ["btn_open_data"] = ("Open M3MAR data", "فتح بيانات معمار"),
+            ["btn_uninstall"] = ("Uninstall M3MAR", "إزالة تثبيت معمار"),
         };
 
         public static string T(string key)

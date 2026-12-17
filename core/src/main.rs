@@ -221,6 +221,15 @@ fn main() {
             let _ = ipc::send_control_command(r#"{"cmd":"shutdown"}"#);
             println!("{}", json!({ "ok": true }));
         }
+        "--install-global-skill" => {
+            match fusion::install_global_skill_only() {
+                Ok(files) => println!("{}", json!({ "ok": true, "files_written": files })),
+                Err(e) => {
+                    println!("{}", json!({ "ok": false, "error": e }));
+                    std::process::exit(1);
+                }
+            }
+        }
         "--version" => {
             println!("M3MARCore 1.0.0");
         }

@@ -221,6 +221,7 @@ namespace M3MAR.UI
             BtnOpenCodex.Content = L.T("btn_open_codex");
             BtnOpenAddins.Content = L.T("btn_open_addins");
             BtnOpenData.Content = L.T("btn_open_data");
+            BtnUninstall.Content = L.T("btn_uninstall");
         }
 
         // =================== RENDERERS ===================
@@ -1032,12 +1033,28 @@ namespace M3MAR.UI
         private void OpenRevitAddins_Click(object sender, RoutedEventArgs e)
         {
             int yr = _scan.RevitInstallations.FirstOrDefault()?.Year ?? _cfg.ConfirmedRevitYear ?? 2026;
-            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Autodesk", "Revit", "Addins", yr.ToString());
+            string allUsers = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Autodesk", "Revit", "Addins", yr.ToString());
+            string dir = File.Exists(Path.Combine(allUsers, "M3MAR.addin"))
+                ? allUsers
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Autodesk", "Revit", "Addins", yr.ToString());
             Directory.CreateDirectory(dir);
             OpenUrl(dir);
         }
 
         private void OpenDataFolder_Click(object sender, RoutedEventArgs e) => OpenUrl(CoreClient.DataDir);
+
+        private void Uninstall_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(Installer.ExePath, "--uninstall")
+                {
+                    UseShellExecute = true,
+                    Verb = "runas"
+                });
+            }
+            catch { }
+        }
         private void DismissToast_Click(object sender, RoutedEventArgs e) => ToastBanner.Visibility = Visibility.Collapsed;
 
         private void Min_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

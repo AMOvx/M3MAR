@@ -35,7 +35,7 @@ jobs:
             8.0.x
             9.0.x
 
-      - name: Build M3MAR.exe, M3MARCore.exe & Revit 2020-2026 Add-ins
+      - name: Build M3MARSetup.exe, M3MARCore.exe & Revit 2020-2026 Add-ins
         shell: pwsh
         run: .\build.ps1
 
@@ -58,6 +58,6 @@ jobs:
           draft: false
           prerelease: false
           files: |
-            dist/M3MAR.exe
+            dist/M3MARSetup.exe
             dist/M3MARCore.exe
             dist/SHA256SUMS.txt

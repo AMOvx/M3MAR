@@ -68,8 +68,23 @@ pub fn m3mar_snapshots_dir() -> PathBuf {
     p
 }
 
+pub fn program_data_dir() -> PathBuf {
+    env::var_os("ProgramData")
+        .or_else(|| env::var_os("ALLUSERSPROFILE"))
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(r"C:\ProgramData"))
+}
+
 pub fn revit_addins_dir(year: u32) -> PathBuf {
     app_data_roaming()
+        .join("Autodesk")
+        .join("Revit")
+        .join("Addins")
+        .join(year.to_string())
+}
+
+pub fn revit_addins_dir_all_users(year: u32) -> PathBuf {
+    program_data_dir()
         .join("Autodesk")
         .join("Revit")
         .join("Addins")

@@ -30,20 +30,36 @@ namespace M3MAR.Core
             }
         }
 
-        public static string CoreExePath => Path.Combine(DataDir, "M3MARCore.exe");
+        public static string CoreExePath
+        {
+            get
+            {
+                string? installed = Installer.FindInstalledCoreExe();
+                if (!string.IsNullOrEmpty(installed)) return installed;
+                return Path.Combine(DataDir, "M3MARCore.exe");
+            }
+        }
         public static string SettingsPath => Path.Combine(DataDir, "settings.json");
 
         /// <summary>
-        /// Ensures the embedded native Rust M3MARCore.exe and tray icons are staged in %LOCALAPPDATA%\M3MAR\
-        /// (plus sibling fallback during local development builds).
+        /// Ensures native Rust M3MARCore.exe and tray icons are available — using C:\Program Files\M3MAR\
+        /// when installed via M3MARSetup.exe, or staging cleanly into %LOCALAPPDATA%\M3MAR\ in portable/setup mode.
         /// </summary>
         public static void EnsureCoreExtracted()
         {
             string dir = DataDir;
 
-            // Keep a copy of the GUI executable path so the Rust tray icon can always reopen M3MAR
+            // If M3MARCore.exe already lives alongside M3MAR.exe (e.g. C:\Program Files\M3MAR\), use it directly!
+            string? exeDir = Path.GetDirectoryName(Installer.ExePath);
+            if (!string.IsNullOrEmpty(exeDir) && File.Exists(Path.Combine(exeDir, "M3MARCore.exe")))
+            {
+                return;
+            }
+
+            // Portable fallback: keep a copy of M3MAR.exe (never M3MARSetup.exe!) so the tray can reopen the UI
             string selfExe = Environment.ProcessPath ?? string.Empty;
-            if (!string.IsNullOrEmpty(selfExe) && File.Exists(selfExe))
+            bool isSetup = Path.GetFileNameWithoutExtension(selfExe).Contains("setup", StringComparison.OrdinalIgnoreCase);
+            if (!isSetup && !string.IsNullOrEmpty(selfExe) && File.Exists(selfExe))
             {
                 string destGui = Path.Combine(dir, "M3MAR.exe");
                 if (!selfExe.Equals(destGui, StringComparison.OrdinalIgnoreCase))
@@ -59,12 +75,13 @@ namespace M3MAR.Core
                 }
             }
 
-            ExtractEmbeddedIfNeeded("M3MARCore.exe", CoreExePath);
+            string localCore = Path.Combine(dir, "M3MARCore.exe");
+            ExtractEmbeddedIfNeeded("M3MARCore.exe", localCore);
             ExtractEmbeddedIfNeeded("m3mar.ico", Path.Combine(dir, "m3mar.ico"));
             ExtractEmbeddedIfNeeded("m3mar-active.ico", Path.Combine(dir, "m3mar-active.ico"));
 
             // Dev fallback: if running un-published from bin/, check sibling M3MARCore.exe
-            if (!File.Exists(CoreExePath))
+            if (!File.Exists(localCore))
             {
                 string[] fallbacks =
                 {
@@ -75,7 +92,7 @@ namespace M3MAR.Core
                 {
                     if (File.Exists(f))
                     {
-                        try { File.Copy(f, CoreExePath, true); } catch { }
+                        try { File.Copy(f, localCore, true); } catch { }
                         break;
                     }
                 }
@@ -115,6 +132,9 @@ namespace M3MAR.Core
 
         public static string ExtractOfflineGuide()
         {
+            string installedGuide = Path.Combine(Path.GetDirectoryName(Installer.ExePath) ?? "", "guide", "index.html");
+            if (File.Exists(installedGuide)) return installedGuide;
+
             string guidePath = Path.Combine(DataDir, "guide.html");
             ExtractEmbeddedIfNeeded("guide/index.html", guidePath);
             return guidePath;
@@ -123,14 +143,15 @@ namespace M3MAR.Core
         public static void EnsureTrayDaemonRunning()
         {
             EnsureCoreExtracted();
-            if (!File.Exists(CoreExePath)) return;
+            string core = CoreExePath;
+            if (!File.Exists(core)) return;
             try
             {
-                Process.Start(new ProcessStartInfo(CoreExePath, "--daemon --tray")
+                Process.Start(new ProcessStartInfo(core, "--daemon --tray")
                 {
                     UseShellExecute = false,
                     CreateNoWindow = true,
-                    WorkingDirectory = DataDir
+                    WorkingDirectory = Path.GetDirectoryName(core) ?? DataDir
                 });
             }
             catch { }
@@ -251,6 +272,41 @@ namespace M3MAR.Core
             try
             {
                 bool isNet8 = revitYear >= 2025;
+                string programDataManifest = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                    "Autodesk", "Revit", "Addins", revitYear.ToString(), "M3MAR.addin");
+                string installDir = Path.GetDirectoryName(Installer.ExePath) ?? Installer.DefaultInstallDir;
+                bool hasInstalledAddins = Directory.Exists(Path.Combine(installDir, "addins"));
+
+                // If installed in Program Files or All-Users ProgramData manifest exists, deploy at Administrator level
+                // so Revit never encounters a duplicate AddInId across ProgramData + AppData!
+                if (hasInstalledAddins || File.Exists(programDataManifest))
+                {
+                    if (Elevation.IsAdmin)
+                    {
+                        string detail = Installer.DeployRevitAddinsSystemWide(installDir, new[] { revitYear });
+                        return (true, $"Deployed M3MAR ({(isNet8 ? ".NET 8.0" : ".NET 4.8")}) Add-in to {detail}. Restart Revit {revitYear} if already open.");
+                    }
+                    try
+                    {
+                        using var p = Process.Start(new ProcessStartInfo(Installer.ExePath, $"--deploy-addin {revitYear}")
+                        {
+                            UseShellExecute = true,
+                            Verb = "runas"
+                        });
+                        p?.WaitForExit(15000);
+                        if (p != null && p.ExitCode == 0)
+                        {
+                            return (true, $"Deployed M3MAR ({(isNet8 ? ".NET 8.0" : ".NET 4.8")}) Add-in to Revit {revitYear} (All-Users ProgramData). Restart Revit {revitYear} if already open.");
+                        }
+                        return (false, "Administrator approval was cancelled.");
+                    }
+                    catch (Exception ex)
+                    {
+                        return (false, $"Elevation cancelled or unavailable: {ex.Message}");
+                    }
+                }
+
                 string resName = isNet8 ? "addin/m3mar-addin-net8.zip" : "addin/m3mar-addin-net48.zip";
                 string addinsRoot = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),

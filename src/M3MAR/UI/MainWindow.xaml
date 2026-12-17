@@ -482,6 +482,7 @@
                   <Button x:Name="BtnOpenCodex" Style="{StaticResource Ghost}" Content="Open Codex folder" Click="OpenCodexFolder_Click" Margin="0,0,10,8"/>
                   <Button x:Name="BtnOpenAddins" Style="{StaticResource Ghost}" Content="Open Revit Addins" Click="OpenRevitAddins_Click" Margin="0,0,10,8"/>
                   <Button x:Name="BtnOpenData" Style="{StaticResource Ghost}" Content="Open M3MAR data" Click="OpenDataFolder_Click" Margin="0,0,10,8"/>
+                  <Button x:Name="BtnUninstall" Style="{StaticResource Ghost}" Content="Uninstall M3MAR" Click="Uninstall_Click" Margin="0,0,10,8"/>
                 </WrapPanel>
 
                 <!-- Advanced Raw Config Preview -->

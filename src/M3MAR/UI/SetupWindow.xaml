@@ -1,0 +1,203 @@
+<Window x:Class="M3MAR.UI.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:M3MAR.UI"
+        Title="M3MAR Setup" Width="990" Height="625" WindowStyle="None" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Bg}"
+        Foreground="{StaticResource Text}" TextElement.Foreground="{StaticResource Text}"
+        Icon="pack://application:,,,/Assets/logo.png">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="44" ResizeBorderThickness="0" CornerRadius="0" GlassFrameThickness="0"/>
+  </WindowChrome.WindowChrome>
+
+  <Border BorderBrush="{StaticResource Line}" BorderThickness="1">
+    <Grid x:Name="SetupRoot">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="374"/>
+        <ColumnDefinition/>
+      </Grid.ColumnDefinitions>
+
+      <!-- ===== LEFT: OBSIDIAN ARCHITECTURAL BRAND STAGE ===== -->
+      <Grid Background="{StaticResource Stage}">
+        <ui:M3MARBlueprintField x:Name="LeftGrid" Lines="16" Opacity="0.72"/>
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+          <Grid Width="200" Height="200">
+            <Ellipse Width="200" Height="200" Opacity="0.24">
+              <Ellipse.Fill>
+                <RadialGradientBrush>
+                  <GradientStop Color="#66F5B841" Offset="0"/>
+                  <GradientStop Color="#00F5B841" Offset="1"/>
+                </RadialGradientBrush>
+              </Ellipse.Fill>
+            </Ellipse>
+            <ui:M3MARLogoMark x:Name="Logo" Width="176" Height="176" ActiveGold="True" FlowDirection="LeftToRight"/>
+          </Grid>
+          <TextBlock Text="M 3 M A R" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,24,0,0"/>
+          <TextBlock Text="م ع م ا ر" Foreground="{StaticResource Accent}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+          <TextBlock x:Name="VersionText" Style="{StaticResource MonoT}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+        </StackPanel>
+        <StackPanel x:Name="Steps" VerticalAlignment="Bottom" Margin="28,0,28,30" Orientation="Horizontal" HorizontalAlignment="Center"/>
+      </Grid>
+
+      <!-- ===== RIGHT: 4-STEP SETUP WIZARD ===== -->
+      <Grid Grid.Column="1">
+        <ui:M3MARBlueprintField x:Name="RightGrid" Lines="8" Opacity="0.52"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,10,0" FlowDirection="LeftToRight">
+          <Button x:Name="LangBtn" Style="{StaticResource Chrome}" Content="عربي" Click="Lang_Click" FontFamily="{StaticResource Mono}" FontSize="11.5"/>
+          <Button Style="{StaticResource Chrome}" Content="—" Click="Min_Click"/>
+          <Button x:Name="CloseBtn" Style="{StaticResource Chrome}" Content="✕" Click="Close_Click"/>
+        </StackPanel>
+
+        <!-- PAGE 1: WELCOME -->
+        <Grid x:Name="PWelcome" Margin="48,58,48,34">
+          <StackPanel>
+            <TextBlock x:Name="CapSetup" Style="{StaticResource Cap}" Foreground="{StaticResource Accent}" Text="ADMINISTRATOR SETUP"/>
+            <TextBlock x:Name="WelcomeTitle" Style="{StaticResource H1}" Text="Precision Codex ↔ Revit, installed cleanly."/>
+            <TextBlock x:Name="WelcomeSub" Style="{StaticResource MutedT}" FontSize="14.5" Margin="0,10,0,0"
+                       Text="Installs M3MAR, the native Rust MCP engine, Revit 2020–2026 add-ins, and Amirify fusion cleanly into Program Files."/>
+
+            <Border Style="{StaticResource Card}" Margin="0,22,0,0" Padding="20,16">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <Grid Width="46" Height="46" Margin="0,0,16,0">
+                  <Ellipse x:Name="DetectPulse" Stroke="{StaticResource Accent}" StrokeThickness="2" Opacity="0.85"/>
+                  <Ellipse Width="12" Height="12" Fill="{StaticResource Accent}"/>
+                </Grid>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock x:Name="DetectTitle" Text="Scanning Revit, .NET &amp; Codex…" FontSize="16" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="DetectSub" Style="{StaticResource MutedT}" Text="Detecting Autodesk Revit 2020–2026, required .NET runtimes, and Codex workspace."/>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <UniformGrid Columns="3" Margin="0,20,0,0">
+              <StackPanel Margin="0,0,14,0">
+                <TextBlock x:Name="Pillar1Title" Text="◎  Shadow-World Sim" FontWeight="SemiBold"/>
+                <TextBlock x:Name="Pillar1Desc" Style="{StaticResource MutedT}" Margin="0,4,0,0" Text="Rehearses phases live inside Revit before touching your .rvt."/>
+              </StackPanel>
+              <StackPanel Margin="0,0,14,0">
+                <TextBlock x:Name="Pillar2Title" Text="◈  Revit 2020–2026" FontWeight="SemiBold"/>
+                <TextBlock x:Name="Pillar2Desc" Style="{StaticResource MutedT}" Margin="0,4,0,0" Text="All-users ProgramData deployment across .NET 4.8 &amp; .NET 8.0."/>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock x:Name="Pillar3Title" Text="✚  Amirify Fused" FontWeight="SemiBold"/>
+                <TextBlock x:Name="Pillar3Desc" Style="{StaticResource MutedT}" Margin="0,4,0,0" Text="Injects live 3D BIM topology straight into amirify-out/graph.json."/>
+              </StackPanel>
+            </UniformGrid>
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+            <Button x:Name="BtnOptions" Style="{StaticResource Ghost}" Content="Options" Margin="0,0,12,0" Click="ToOptions_Click"/>
+            <Button x:Name="BtnInstall1" Style="{StaticResource Primary}" Content="Install  →" Click="Install_Click"/>
+          </StackPanel>
+        </Grid>
+
+        <!-- PAGE 2: OPTIONS -->
+        <Grid x:Name="POptions" Margin="48,58,48,34" Visibility="Collapsed">
+          <StackPanel>
+            <TextBlock x:Name="CapOptions" Style="{StaticResource Cap}" Foreground="{StaticResource Accent}" Text="OPTIONS"/>
+            <TextBlock x:Name="OptTitle" Style="{StaticResource H1}" Text="Your setup, your way."/>
+            <TextBlock x:Name="OptDirLbl" Style="{StaticResource MutedT}" Text="Install location (Administrator)" Margin="0,18,0,6"/>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <TextBox x:Name="DirBox"/>
+              <Button x:Name="BtnBrowse" Grid.Column="1" Style="{StaticResource Small}" Content="Browse" Margin="10,0,0,0" Click="Browse_Click"/>
+            </Grid>
+
+            <Border Style="{StaticResource Card}" Margin="0,20,0,0" Padding="20,8">
+              <StackPanel>
+                <CheckBox x:Name="OptAddins" Style="{StaticResource Switch}" IsChecked="True" Margin="0,10">
+                  <StackPanel>
+                    <TextBlock x:Name="OptAddinsTitle" Text="Deploy Revit 2020–2026 Add-ins (All-Users)" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="OptAddinsSub" Style="{StaticResource MutedT}" Text="Installs system-wide manifests in C:\ProgramData\Autodesk\Revit\Addins\."/>
+                  </StackPanel>
+                </CheckBox>
+                <Border Height="1" Background="{StaticResource Line}"/>
+                <CheckBox x:Name="OptCodex" Style="{StaticResource Switch}" IsChecked="True" Margin="0,10">
+                  <StackPanel>
+                    <TextBlock x:Name="OptCodexTitle" Text="Register M3MAR MCP in OpenAI Codex" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="OptCodexSub" Style="{StaticResource MutedT}" Text="Safely registers [mcp_servers.m3mar] &amp; multi_agent = true in ~/.codex/config.toml."/>
+                  </StackPanel>
+                </CheckBox>
+                <Border Height="1" Background="{StaticResource Line}"/>
+                <CheckBox x:Name="OptDesktop" Style="{StaticResource Switch}" IsChecked="True" Margin="0,10">
+                  <TextBlock x:Name="OptDesktopTitle" Text="Create Desktop shortcut" FontWeight="SemiBold"/>
+                </CheckBox>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+            <Button x:Name="BtnBack" Style="{StaticResource Ghost}" Content="Back" Margin="0,0,12,0" Click="Back_Click"/>
+            <Button x:Name="BtnInstall2" Style="{StaticResource Primary}" Content="Install  →" Click="Install_Click"/>
+          </StackPanel>
+        </Grid>
+
+        <!-- PAGE 3: INSTALLING -->
+        <Grid x:Name="PInstall" Margin="48,58,48,34" Visibility="Collapsed">
+          <StackPanel>
+            <TextBlock x:Name="CapInstall" Style="{StaticResource Cap}" Foreground="{StaticResource Accent}" Text="INSTALLING"/>
+            <Grid>
+              <TextBlock x:Name="StepTitle" Style="{StaticResource H1}" Text="Installing M3MAR…" Margin="0,0,90,0"/>
+              <TextBlock x:Name="Percent" HorizontalAlignment="Right" VerticalAlignment="Bottom" FontSize="30"
+                         FontFamily="{StaticResource Mono}" Foreground="{StaticResource Accent}" Text="0%"/>
+            </Grid>
+            <TextBlock x:Name="StepDetail" Style="{StaticResource MutedT}" Margin="0,8,0,0" Text=" "/>
+            <Border Height="8" CornerRadius="4" Background="#FF141820" Margin="0,20,0,8">
+              <Border x:Name="ProgressFill" HorizontalAlignment="Left" Width="0" CornerRadius="4" Background="{StaticResource Accent}"/>
+            </Border>
+            <Grid Margin="0,0,0,18">
+              <TextBlock x:Name="Elapsed" Style="{StaticResource MonoT}" Text="elapsed 00:00"/>
+              <TextBlock x:Name="Hint" Style="{StaticResource MonoT}" HorizontalAlignment="Right" Foreground="{StaticResource Accent}" Text="deploying rust core &amp; revit 2020–2026 engines"/>
+            </Grid>
+            <StackPanel x:Name="StepList"/>
+          </StackPanel>
+        </Grid>
+
+        <!-- PAGE 4: FINISH -->
+        <Grid x:Name="PFinish" Margin="48,58,48,34" Visibility="Collapsed">
+          <StackPanel>
+            <TextBlock x:Name="CapDone" Style="{StaticResource Cap}" Foreground="{StaticResource Mint}" Text="DONE"/>
+            <TextBlock x:Name="DoneTitle" Style="{StaticResource H1}" Text="M3MAR is ready."/>
+            <TextBlock x:Name="DoneSub" Style="{StaticResource MutedT}" FontSize="14.5" Margin="0,10,0,0"
+                       Text="Installed cleanly to C:\Program Files\M3MAR with Administrator-level Revit add-ins and Apps &amp; features registration."/>
+
+            <Border Style="{StaticResource Card}" Margin="0,22,0,0" Padding="20,8">
+              <StackPanel>
+                <CheckBox x:Name="FinLaunch" Style="{StaticResource Switch}" IsChecked="True" Margin="0,11">
+                  <StackPanel>
+                    <TextBlock x:Name="FinLaunchTitle" Text="Launch M3MAR Command Center now" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="FinLaunchSub" Style="{StaticResource MutedT}" Text="Confirm Revit/Codex paths and pick your Amirify project right away."/>
+                  </StackPanel>
+                </CheckBox>
+                <Border Height="1" Background="{StaticResource Line}"/>
+                <CheckBox x:Name="FinAuto" Style="{StaticResource Switch}" IsChecked="True" Margin="0,11">
+                  <StackPanel>
+                    <TextBlock x:Name="FinAutoTitle" Text="Start with Windows" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="FinAutoSub" Style="{StaticResource MutedT}" Text="Runs the ~1.5 MB native Rust tray bridge silently at sign-in (0% GPU)."/>
+                  </StackPanel>
+                </CheckBox>
+                <Border Height="1" Background="{StaticResource Line}"/>
+                <CheckBox x:Name="FinGuide" Style="{StaticResource Switch}" IsChecked="False" Margin="0,11">
+                  <StackPanel>
+                    <TextBlock x:Name="FinGuideTitle" Text="Open the bilingual M3MAR Guide" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="FinGuideSub" Style="{StaticResource MutedT}" Text="Opens the offline Arabic/English guide in your browser."/>
+                  </StackPanel>
+                </CheckBox>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <Button x:Name="BtnFinish" VerticalAlignment="Bottom" HorizontalAlignment="Right" Style="{StaticResource Primary}" Content="Finish" Click="Finish_Click"/>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

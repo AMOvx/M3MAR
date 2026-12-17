@@ -1,4 +1,6 @@
 using System;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Windows;
@@ -20,8 +22,8 @@ namespace M3MAR
                 ex.Handled = true;
             };
 
-            // Silent Windows Startup mode (--startup): launches lightweight ~1.5 MB Rust tray bridge
-            // with zero console window flash and immediately exits the WPF process to 0% GPU / 0 MB RAM!
+            // 1. Silent Windows Startup mode (--startup): launches lightweight ~1.5 MB Rust tray bridge
+            //    with zero console window flash and immediately exits WPF to 0% GPU / 0 MB RAM.
             if (e.Args.Any(a => a.Equals("--startup", StringComparison.OrdinalIgnoreCase)))
             {
                 CoreClient.EnsureTrayDaemonRunning();
@@ -29,7 +31,51 @@ namespace M3MAR
                 return;
             }
 
-            // Single-instance dashboard: clicking M3MAR again brings existing window to the front cleanly
+            // 2. Non-destructive Setup UI Preview mode (--setup-preview <0..3> [--ar]) for verification
+            int prevIdx = Array.FindIndex(e.Args, a => a.Equals("--setup-preview", StringComparison.OrdinalIgnoreCase));
+            if (prevIdx >= 0)
+            {
+                int page = (prevIdx + 1 < e.Args.Length && int.TryParse(e.Args[prevIdx + 1], out int p)) ? p : 0;
+                bool ar = e.Args.Any(a => a.Equals("--ar", StringComparison.OrdinalIgnoreCase));
+                new SetupWindow(page, ar).Show();
+                return;
+            }
+
+            // 3. Elevated All-Users Revit Add-in deploy helper (--deploy-addin <Year>)
+            int depIdx = Array.FindIndex(e.Args, a => a.Equals("--deploy-addin", StringComparison.OrdinalIgnoreCase));
+            if (depIdx >= 0 && depIdx + 1 < e.Args.Length && int.TryParse(e.Args[depIdx + 1], out int deployYear))
+            {
+                if (!Elevation.IsAdmin)
+                {
+                    ElevateAndExit(e.Args);
+                    return;
+                }
+                string dir = Path.GetDirectoryName(Installer.ExePath) ?? Installer.DefaultInstallDir;
+                if (!Directory.Exists(Path.Combine(dir, "addins")))
+                {
+                    dir = Installer.DefaultInstallDir;
+                }
+                Installer.DeployRevitAddinsSystemWide(dir, new[] { deployYear });
+                Shutdown(0);
+                return;
+            }
+
+            // 4. Administrator Setup Wizard (M3MARSetup.exe or --setup) & Uninstaller (--uninstall)
+            bool setup = Installer.IsSetupMode(e.Args);
+            bool uninstall = e.Args.Any(a => a.Equals("--uninstall", StringComparison.OrdinalIgnoreCase));
+            if (setup || uninstall)
+            {
+                if (!Elevation.IsAdmin)
+                {
+                    ElevateAndExit(e.Args);
+                    return;
+                }
+                if (uninstall) new UninstallWindow().Show();
+                else new SetupWindow().Show();
+                return;
+            }
+
+            // 5. Normal Installed App — Single-instance Command Center Dashboard
             _single = new Mutex(true, "M3MAR.CommandCenter.SingleInstance", out bool first);
             _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, "M3MAR.CommandCenter.Show");
             if (!first)
@@ -52,6 +98,21 @@ namespace M3MAR
             Shell = new MainWindow();
             Shell.Closed += (_, _) => Shutdown();
             ShowMain();
+        }
+
+        private void ElevateAndExit(string[] args)
+        {
+            try
+            {
+                string argLine = string.Join(" ", args.Select(a => a.Contains(' ') ? $"\"{a}\"" : a));
+                Process.Start(new ProcessStartInfo(Installer.ExePath, argLine)
+                {
+                    UseShellExecute = true,
+                    Verb = "runas"
+                });
+            }
+            catch { }
+            Shutdown(0);
         }
 
         private void ShowMain()
